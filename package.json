@@ -1,10 +1,14 @@
 {
   "name": "poe2-market-pulse",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.6" },
+  "engines": {
+    "node": ">=22.6"
+  },
   "scripts": {
-    "fetch-hour": "node src/fetch-hour.ts"
+    "fetch-hour": "node src/fetch-hour.ts",
+    "ingest": "node src/cli.ts ingest",
+    "test": "node --test test/"
   }
 }

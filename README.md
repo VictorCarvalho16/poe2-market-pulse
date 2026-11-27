@@ -17,7 +17,7 @@ It's a portfolio piece, not a competitor to poe.ninja.
 ## Status
 
 - [x] `src/fetch-hour.ts`: fetches one hour and prints markets per league plus the top 5 pairs by volume
-- [ ] Ingest: hourly job that follows `next_change_id`, respects the rate-limit headers and backs off on 429
+- [x] Ingest: follows `next_change_id` from a stored cursor, honours `Retry-After` and the `X-Rate-Limit-*` headers, retries 5xx with backoff, never retries other 4xx. Raw hours stored gzipped as `raw/YYYY/MM/DD/<hour>.json.gz` (~80 KB per hour). Safe to rerun: the cursor moves only after the hour is stored.
 - [ ] Store: raw hour as gzipped JSON in S3, plus an aggregated table (league, pair, hour, low/high ratio, volume)
 - [ ] Price: convert pairs into a price in one base currency (Exalted or Divine) per league per hour
 - [ ] Backfill: walk history from league start, slowly, within the rate limits
@@ -30,6 +30,9 @@ It's a portfolio piece, not a competitor to poe.ninja.
 Requires Node.js 22.6+ (native TypeScript type stripping). No dependencies yet.
 
 ```bash
+npm test                                         # unit tests (node:test, fake API)
+node src/cli.ts ingest --hours-ago 24 --max 24   # first run: backfill the last 24h into ./data
+node src/cli.ts ingest                           # later runs: resume from data/state/cursor.json
 node src/fetch-hour.ts            # hour that ended 2 hours ago
 node src/fetch-hour.ts 1795773600 # a specific hour (unix seconds, truncated to the hour)
 ```
