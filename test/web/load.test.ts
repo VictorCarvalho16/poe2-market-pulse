@@ -1,0 +1,28 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { loadLeagues, loadPrices, MissingData, type Get } from "../../web/src/data/load.ts";
+
+const reply = (body: string, status = 200): Get => async () => new Response(body, { status });
+
+test("UC-05.8 reads the published files", async () => {
+  const urls: string[] = [];
+  const get: Get = async (url) => {
+    urls.push(url);
+    return new Response(url.endsWith("leagues.json") ? '[{"slug":"standard","name":"Standard","markets":1}]' : '{"hours":[1]}');
+  };
+  assert.equal((await loadLeagues(get))[0].slug, "standard");
+  assert.deepEqual((await loadPrices(get, "standard")).hours, [1]);
+  assert.deepEqual(urls, ["/leagues.json", "/standard/prices.json"]);
+});
+
+test("UC-05.8 absent files mean no data yet", async () => {
+  await assert.rejects(loadLeagues(reply("", 404)), MissingData);
+  // The dev server answers unknown paths with the page itself.
+  await assert.rejects(loadLeagues(reply("<!doctype html>")), MissingData);
+  await assert.rejects(loadLeagues(reply("[]")), MissingData);
+});
+
+test("UC-05.8 a server error is a failure, not missing data", async () => {
+  await assert.rejects(loadPrices(reply("", 500), "standard"), (err) => !(err instanceof MissingData) && /500/.test(String(err)));
+});

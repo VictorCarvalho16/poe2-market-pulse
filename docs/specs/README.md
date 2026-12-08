@@ -24,7 +24,7 @@ Status is tracked in [progress.md](../progress.md).
 | Topic | Decision |
 |-------|----------|
 | First version answers | Current prices and trend |
-| Display currency | Toggle between Exalted and Divine |
+| Display currency | Toggle between Exalted, Divine, Chaos and Mirror (last two added after the first page) |
 | Items shown | About 40 main currencies, names reviewed by hand |
 | History | Last 14 days |
 | Hosting | Local first, AWS afterwards |

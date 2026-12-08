@@ -4,7 +4,7 @@
 
 ## One page
 
-- **Header:** league selector, Exalted/Divine toggle, "data up to <time>" in the viewer's time zone.
+- **Header:** league selector, Exalted/Divine/Chaos/Mirror toggle, "data up to <time>" in the viewer's time zone.
 - **Table:** name, price, 24h change, 24h range, 24h volume. Search by name, filter by category, sort by any column.
 - **Chart:** selecting a row shows its price over 14 days (24h / 7d / 14d), with gaps where nothing traded.
 - **Footer:** the GGG non-affiliation notice.
@@ -15,6 +15,8 @@
 - Low-confidence prices are marked with an icon and a short explanation, not colour alone. The same applies to up and down.
 - Loading, empty, error and stale (newest hour older than 3 hours) states each say what happened.
 - Works on a phone beside the game, and with the keyboard.
+
+On a phone the table comes before the chart, so prices are on the first screen.
 
 ## Structure
 
@@ -29,10 +31,12 @@ web/src/
 
 `npm run dev` serves the page with the local `data/public`.
 
+Cases and their tests: [use cases](../use-cases/05-web.md).
+
 ## Done when
 
-- [ ] From a fresh clone, the documented commands show real prices
-- [ ] Usable at 375 px wide and by keyboard
-- [ ] Each state above can be reproduced
-- [ ] `domain/` is covered by tests
-- [ ] Screenshot added to the README
+- [x] From a fresh clone, the documented commands show real prices
+- [x] Usable at 375 px wide and by keyboard
+- [x] Each state above can be reproduced
+- [x] `domain/` is covered by tests
+- [x] Screenshot added to the README

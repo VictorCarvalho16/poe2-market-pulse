@@ -8,7 +8,7 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 | 02 | [Collection](specs/02-collection.md) | done | 2026-12-08 |
 | 03 | [Pricing](specs/03-pricing.md) | implemented, awaiting price check | |
 | 04 | [Catalog](specs/04-catalog.md) | implemented, awaiting name review | |
-| 05 | [Web](specs/05-web.md) | todo | |
+| 05 | [Web](specs/05-web.md) | done, awaiting review | 2026-12-08 |
 | 06 | [AWS](specs/06-aws.md) | deferred | |
 
 ## Waiting on the author
@@ -55,8 +55,19 @@ Also done: `fetch-hour.ts` became `cli.ts inspect`, which refuses hours that hav
 
 Left out of the first version although heavily traded: catalysts, omens, gems, alloys and keys.
 
+### 05 · Web (2026-12-08)
+
+- [x] Red: 17 tests failing for missing behaviour
+- [x] Green: 71 tests pass, typecheck and build pass
+- [x] Headless Chrome: states (loading, empty, error, stale), search, sort, links surviving reload, keyboard, no sideways scroll at 375 px
+- [x] Fixed after that check: on a phone the first screen had no price list
+- [x] Clean copy: setup, test, price and build work (reusing downloaded hours)
+- [ ] Author tries it on their own screen and phone
+- [x] Added Chaos and Mirror as display currencies (UC-05.1, 05.11), red then green: 77 tests
+
 ## Notes for later specs
 
+- The 24h range is set by the most extreme trades (Divine 120 to 5000 in Standard) and may mislead more than it informs.
 - The 100 Exalted threshold looks low for thin leagues: HC Forbidden Rites shows Divine between 19 and 2000.
 - Standard prices jumped after 2026-12-07 22:00 UTC (Divine from about 250 to 1800 Exalted), when the challenge leagues stopped trading.
 - 2026-12-08 11:00 UTC had only Standard, Hardcore and one private league, so the default league will not always be a challenge league.

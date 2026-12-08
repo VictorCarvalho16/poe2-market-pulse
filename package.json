@@ -7,11 +7,14 @@
     "node": ">=22.18"
   },
   "scripts": {
+    "setup": "npm install && npm --prefix web install",
     "sync": "node src/cli.ts sync",
     "price": "node src/cli.ts price",
     "inspect": "node src/cli.ts inspect",
+    "dev": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
     "test": "node --test \"test/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && npm --prefix web run typecheck"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
