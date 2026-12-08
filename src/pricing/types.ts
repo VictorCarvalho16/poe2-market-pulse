@@ -2,8 +2,6 @@
 
 export type HourPrice = {
   priceEx: number;
-  lowEx: number | null;
-  highEx: number | null;
   /** Value traded in the source market, in Exalted. Null for Exalted itself. */
   volumeEx: number | null;
 };
@@ -11,8 +9,6 @@ export type HourPrice = {
 export type CurrencySeries = {
   id: string;
   priceEx: (number | null)[];
-  lowEx: (number | null)[];
-  highEx: (number | null)[];
   volumeEx: (number | null)[];
 };
 
@@ -20,10 +16,18 @@ export type PublishedSeries = CurrencySeries & { name: string; category: string 
 
 export type LeaguePrices<Series extends CurrencySeries = PublishedSeries> = {
   updatedAt: string;
-  lowConfidenceBelowEx: number;
+  /** Below this traded value, in Divine, a price is doubtful. */
+  lowConfidenceBelowDiv: number;
   hours: number[];
   divineRate: (number | null)[];
   currencies: Series[];
 };
 
-export type LeagueEntry = { slug: string; name: string; markets: number };
+export type LeagueEntry = {
+  slug: string;
+  name: string;
+  /** Markets in the newest stored hour; orders the leagues. */
+  markets: number;
+  /** Newest hour in which the league had any market. */
+  lastTradedHour: number;
+};

@@ -2,11 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { formatChange, formatNumber } from "../../web/src/domain/format.ts";
-import { isStale, lastHours, parseView, toSearch } from "../../web/src/domain/view.ts";
+import { defaultLeague, delayedHours, isInactive, lastHours, parseView, toSearch } from "../../web/src/domain/view.ts";
 
+const H = 3600;
+const NEWEST = 1000 * H;
 const leagues = [
-  { slug: "standard", name: "Standard", markets: 2 },
-  { slug: "hardcore", name: "Hardcore", markets: 1 },
+  { slug: "standard", name: "Standard", markets: 2, lastTradedHour: NEWEST },
+  { slug: "hardcore", name: "Hardcore", markets: 1, lastTradedHour: NEWEST },
 ];
 const defaults = { league: "standard", unit: "ex", item: "divine-orb", range: "7d" } as const;
 
@@ -31,10 +33,33 @@ test("UC-05.7 missing or unknown values fall back to the defaults", () => {
   assert.deepEqual(parseView("?league=nope&unit=gold&range=1y", leagues), defaults);
 });
 
-test("UC-05.8 data is stale 3 hours after its newest hour ended", () => {
-  const end = 10 * 3600;
-  assert.equal(isStale(9 * 3600, (end + 3 * 3600) * 1000), false);
-  assert.equal(isStale(9 * 3600, (end + 3 * 3600 + 60) * 1000), true);
+test("UC-06.7 a league quiet for 24 hours or more is inactive", () => {
+  const quiet = (hours: number) => ({ slug: "x", name: "X", markets: 0, lastTradedHour: NEWEST - hours * H });
+  const index = (hours: number) => [...leagues, quiet(hours)];
+  assert.equal(isInactive(quiet(23), index(23)), false);
+  assert.equal(isInactive(quiet(24), index(24)), true);
+  assert.equal(isInactive(quiet(25), index(25)), true);
+  assert.equal(isInactive(leagues[0], leagues), false);
+});
+
+test("UC-06.8 the site is delayed once its newest hour ended more than 3 hours ago", () => {
+  const ended = (NEWEST + H) * 1000;
+  assert.equal(delayedHours(leagues, ended + 3 * H * 1000), null);
+  assert.equal(delayedHours(leagues, ended + 3 * H * 1000 + 60_000), 3);
+  assert.equal(delayedHours(leagues, ended + 5.5 * H * 1000), 5);
+  // The newest hour across all leagues counts, not the first league's.
+  const index = [{ ...leagues[0], lastTradedHour: NEWEST - 10 * H }, leagues[1]];
+  assert.equal(delayedHours(index, ended + H * 1000), null);
+});
+
+test("UC-06.9 the page opens on the busiest active league", () => {
+  const ended = { slug: "ended", name: "Ended", markets: 0, lastTradedHour: NEWEST - 30 * H };
+  const quietHour = { slug: "quiet", name: "Quiet", markets: 0, lastTradedHour: NEWEST - 2 * H };
+  assert.equal(defaultLeague(leagues), "standard");
+  assert.equal(defaultLeague([ended, quietHour, { ...leagues[0], markets: 0 }]), "quiet");
+  assert.equal(parseView("", [ended, ...leagues]).league, "standard");
+  assert.equal(parseView("?league=nope", [ended, ...leagues]).league, "standard");
+  assert.equal(parseView("?league=ended", [ended, ...leagues]).league, "ended", "a shared link still opens an inactive league");
 });
 
 test("UC-05.9 numbers stay readable at any size", () => {

@@ -5,20 +5,32 @@ import type { LeagueEntry, LeaguePrices } from "../../../src/pricing/types.ts";
 /** The files are not there yet, as opposed to a request that failed. */
 export class MissingData extends Error {}
 
+/** The request never got an answer: offline, or the server is down. */
+export class Unreachable extends Error {}
+
 export type Get = (url: string) => Promise<Response>;
 
 export async function loadLeagues(get: Get): Promise<LeagueEntry[]> {
   const leagues = await readJson<LeagueEntry[]>(get, "/leagues.json");
   if (leagues.length === 0) throw new MissingData("no leagues");
+  // Written before spec 06: the page would lose its warnings without a word.
+  if (leagues.some((l) => typeof l.lastTradedHour !== "number")) throw new MissingData("leagues.json is out of date");
   return leagues;
 }
 
 export async function loadPrices(get: Get, slug: string): Promise<LeaguePrices> {
-  return readJson<LeaguePrices>(get, `/${slug}/prices.json`);
+  const prices = await readJson<LeaguePrices>(get, `/${slug}/prices.json`);
+  if (typeof prices.lowConfidenceBelowDiv !== "number") throw new MissingData(`${slug}/prices.json is out of date`);
+  return prices;
 }
 
 async function readJson<T>(get: Get, url: string): Promise<T> {
-  const res = await get(url);
+  let res: Response;
+  try {
+    res = await get(url);
+  } catch (error) {
+    throw new Unreachable(`could not reach the server for ${url}`, { cause: error });
+  }
   if (res.status === 404) throw new MissingData(url);
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
   const body = await res.text();

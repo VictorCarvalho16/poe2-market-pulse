@@ -14,11 +14,11 @@ export type MissingItem = { id: string; volumeEx: number };
 /** Traded currency items that the catalog does not list, largest traded value first. */
 export async function findMissing(opts: MissingOptions): Promise<MissingItem[]> {
   const { dataDir, days = 14, limit = 20, catalog = loadCatalog() } = opts;
-  const { leagues, newestMarkets } = await readWindow(dataDir, days);
+  const { leagues, lastTraded, newestMarkets } = await readWindow(dataDir, days);
   const listed = new Set(catalog.map((entry) => entry.id));
   const totals = new Map<string, number>();
 
-  for (const { name } of rankLeagues(newestMarkets, leagues.keys())) {
+  for (const { name } of rankLeagues(newestMarkets, lastTraded)) {
     for (const markets of leagues.get(name)!.values()) {
       for (const [id, { volumeEx }] of priceHour(markets).prices) {
         if (listed.has(id) || !id.startsWith(CURRENCY_PREFIX)) continue;

@@ -57,7 +57,7 @@ The page works locally, but it is not ready for visitors:
 
 ## Implementation Decisions
 
-**Where the work happens.** Smoothing, range and confidence are computed in the web domain layer, in the displayed currency, from the hourly series pricing already publishes. Pricing keeps publishing one price per hour, so the chart and the table read the same data. Data flow stays `collect -> pricing -> web`.
+**Where the work happens.** Smoothing, range and confidence are computed in the web domain layer, in the displayed currency (the hours behind a price, its reasons and age are chosen from the Exalted series, so they do not change with the display currency), from the hourly series pricing already publishes. Pricing keeps publishing one price per hour, so the chart and the table read the same data. Data flow stays `collect -> pricing -> web`.
 
 **Price.** Take the traded hours (non-empty values) within the 6 hours ending at the league's newest hour, keep the latest 3, and use their median. With 2 hours the median is their mean. With none, the row has no price.
 
@@ -98,7 +98,7 @@ The Divine rate used for `thin` is the Divine price computed the same way (media
 > - The **price** shown is the median of the last 3 hours in which it traded, within the last 6 hours. One unusual hour can't move it.
 > - **24h change** compares that with the same median about 24 hours earlier.
 > - **24h low–high** is the range of hourly prices, not single trades.
-> - **⚠ Low confidence** means less than 1 Divine's worth traded across those hours, or fewer than 3 hours traded, or those hours disagree by more than 2×.
+> - **⚠ Low confidence** means less than 1 Divine's worth traded across those hours, or fewer than 3 hours traded, or those hours disagree by more than 2×. In a league where Divine never traded, volume can't be judged, and the badge says so.
 > - The chart shows each hour's price, with gaps where nothing traded.
 
 **Docs.** Spec 03's range and low-confidence rules and spec 05's 24h change and range lines are updated to point here.

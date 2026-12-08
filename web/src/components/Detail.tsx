@@ -42,7 +42,7 @@ export function Detail({ row, prices, unit, range, onRange }: Props) {
         <p className="muted">No trades in the last {range}.</p>
       )}
       <p className="muted">
-        24h range {formatNumber(row.low)} – {formatNumber(row.high)} · 24h volume {formatNumber(row.volume)} {unitName}
+        24h low–high {formatNumber(row.low)} – {formatNumber(row.high)} · 24h volume {formatNumber(row.volume)} {unitName}
       </p>
     </section>
   );

@@ -22,14 +22,14 @@ export type BuildSummary = { leagues: number; hours: number };
 
 export async function buildPrices(opts: BuildOptions): Promise<BuildSummary> {
   const { dataDir, days = 14, now = Date.now, catalog = loadCatalog() } = opts;
-  const { hours, leagues, newestMarkets } = await readWindow(dataDir, days);
+  const { hours, leagues, lastTraded, newestMarkets } = await readWindow(dataDir, days);
 
   // Write aside and swap, so a failed run leaves the previous output in place.
   const target = join(dataDir, "public");
   const staging = `${target}.tmp`;
   await rm(staging, { recursive: true, force: true });
 
-  const entries = rankLeagues(newestMarkets, leagues.keys());
+  const entries = rankLeagues(newestMarkets, lastTraded);
   const updatedAt = new Date(now()).toISOString();
   for (const { name, slug } of entries) {
     const series = buildSeries(hours, leagues.get(name)!, updatedAt);

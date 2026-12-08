@@ -4,8 +4,9 @@ import { loadLeagues, loadPrices } from "../data/load.ts";
 import { useLoad } from "../data/use-load.ts";
 import { filterRows, sortRows, toRows, type SortKey, type Unit } from "../domain/rows.ts";
 import { availableUnits, UNITS } from "../domain/units.ts";
-import { isStale, parseView, toSearch, type ViewState } from "../domain/view.ts";
+import { delayedHours, isInactive, parseView, toSearch, type ViewState } from "../domain/view.ts";
 import { Detail } from "./Detail.tsx";
+import { HowPrices } from "./HowPrices.tsx";
 import { PriceTable, type Sort } from "./PriceTable.tsx";
 import { Failure, Loading } from "./Status.tsx";
 import { Toggle } from "./Toggle.tsx";
@@ -14,14 +15,15 @@ import { useNarrow } from "./use-narrow.ts";
 const get = (url: string) => fetch(url, { cache: "no-cache" });
 
 export function App() {
-  const leagues = useLoad("leagues", () => loadLeagues(get));
+  const [attempt, setAttempt] = useState(0);
+  const leagues = useLoad(`leagues#${attempt}`, () => loadLeagues(get));
 
   return (
     <>
       <main>
         <h1>PoE2 Market Pulse</h1>
         {leagues.status === "loading" && <Loading />}
-        {leagues.status === "failed" && <Failure error={leagues.error} />}
+        {leagues.status === "failed" && <Failure error={leagues.error} onRetry={() => setAttempt((n) => n + 1)} />}
         {leagues.status === "ready" && <Market leagues={leagues.data} />}
       </main>
       <footer>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</footer>
@@ -32,14 +34,16 @@ export function App() {
 function Market({ leagues }: { leagues: LeagueEntry[] }) {
   const [view, setView] = useState(() => parseView(location.search, leagues));
   const change = (next: Partial<ViewState>) => setView((current) => ({ ...current, ...next }));
-  useEffect(() => history.replaceState(null, "", toSearch(view)), [view]);
+  // Keep the fragment, so a link to #how-prices survives the first render.
+  useEffect(() => history.replaceState(null, "", toSearch(view) + location.hash), [view]);
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState<Sort>(null); // null keeps the catalog order
 
   const narrow = useNarrow();
-  const prices = useLoad(view.league, () => loadPrices(get, view.league));
+  const [attempt, setAttempt] = useState(0);
+  const prices = useLoad(`${view.league}#${attempt}`, () => loadPrices(get, view.league));
   const data = prices.status === "ready" ? prices.data : null;
   // A shared link may ask for a currency this league never traded.
   const units = data ? availableUnits(data) : null;
@@ -50,6 +54,10 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
   const shown = sort ? sortRows(filtered, sort.key, sort.direction) : filtered;
   const selected = rows.find((r) => r.slug === view.item) ?? rows[0];
   const newest = data?.hours.at(-1);
+  const league = leagues.find((l) => l.slug === view.league)!;
+  const active = leagues.filter((l) => !isInactive(l, leagues));
+  const inactive = leagues.filter((l) => isInactive(l, leagues));
+  const delayed = delayedHours(leagues, Date.now());
 
   const onSort = (key: SortKey) =>
     setSort((s) => ({ key, direction: s?.key === key && s.direction === "desc" ? "asc" : s?.key === key ? "desc" : key === "name" ? "asc" : "desc" }));
@@ -97,12 +105,20 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
         <label>
           League
           <select value={view.league} onChange={(e) => change({ league: e.target.value })}>
-            {leagues.map((l) => (
+            {active.map((l) => (
               <option key={l.slug} value={l.slug}>
                 {l.name}
-                {l.markets === 0 ? " (no current trades)" : ""}
               </option>
             ))}
+            {inactive.length > 0 && (
+              <optgroup label="Ended or inactive">
+                {inactive.map((l) => (
+                  <option key={l.slug} value={l.slug}>
+                    {l.name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </select>
         </label>
         <Toggle
@@ -115,17 +131,29 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
         {newest !== undefined && <span className="muted">Data up to {formatTime(newest + 3600)}</span>}
       </div>
 
-      {newest !== undefined && isStale(newest, Date.now()) && (
+      {delayed !== null && (
         <p className="warning" role="status">
-          These prices are old. Run <code>npm run sync</code> and <code>npm run price</code>, then reload.
+          Prices last updated {delayed}h ago. The hourly update may be delayed.
+          {import.meta.env.DEV && (
+            <>
+              {" "}
+              Development build: run <code>npm run sync</code> and <code>npm run price</code>, then reload.
+            </>
+          )}
+        </p>
+      )}
+      {isInactive(league, leagues) && (
+        <p className="warning" role="status">
+          No trades since {formatTime(league.lastTradedHour + 3600)}. This league may have ended.
         </p>
       )}
 
       {prices.status === "loading" && <Loading />}
-      {prices.status === "failed" && <Failure error={prices.error} />}
+      {prices.status === "failed" && <Failure error={prices.error} onRetry={() => setAttempt((n) => n + 1)} />}
       {/* On a phone the prices come first, so they are visible without scrolling. */}
       {narrow ? [listing, chart] : [chart, listing]}
       {data && !selected && <p className="status">Nothing in the catalog traded in this league.</p>}
+      <HowPrices belowDiv={data?.lowConfidenceBelowDiv} />
     </>
   );
 }

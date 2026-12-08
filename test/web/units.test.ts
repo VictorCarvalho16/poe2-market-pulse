@@ -12,12 +12,11 @@ import { parseView, toSearch } from "../../web/src/domain/view.ts";
 const hours = [0, 3600];
 
 function series(name: string, priceEx: (number | null)[]): PublishedSeries {
-  const empty = [null, null];
-  return { id: name, name, category: "Core", priceEx, lowEx: empty, highEx: empty, volumeEx: priceEx };
+  return { id: name, name, category: "Core", priceEx, volumeEx: priceEx };
 }
 
 function league(...currencies: PublishedSeries[]): LeaguePrices {
-  return { updatedAt: "", lowConfidenceBelowEx: 0, hours, divineRate: [200, 400], currencies };
+  return { updatedAt: "", lowConfidenceBelowDiv: 0, hours, divineRate: [200, 400], currencies };
 }
 
 const full = league(
@@ -41,7 +40,8 @@ test("UC-05.1 prices, volume and change follow Chaos", () => {
 test("UC-05.1 an hour where the Mirror did not trade has no Mirror value", () => {
   const [divine] = toRows(full, "mirror");
   assert.equal(divine.price, 0.2);
-  assert.equal(divine.ageHours, 1);
+  // Age follows the market, not the display currency: Divine itself traded in the newest hour (UC-06.4).
+  assert.equal(divine.ageHours, 0);
 });
 
 test("UC-05.11 only currencies the league traded are offered", () => {
@@ -51,7 +51,7 @@ test("UC-05.11 only currencies the league traded are offered", () => {
 });
 
 test("UC-05.7 Chaos and Mirror are kept in the URL", () => {
-  const leagues = [{ slug: "standard", name: "Standard", markets: 1 }];
+  const leagues = [{ slug: "standard", name: "Standard", markets: 1, lastTradedHour: 0 }];
   for (const unit of ["chaos", "mirror"] as const) {
     const view = { league: "standard", unit, item: "divine-orb", range: "7d" } as const;
     assert.deepEqual(parseView(toSearch(view), leagues), view);

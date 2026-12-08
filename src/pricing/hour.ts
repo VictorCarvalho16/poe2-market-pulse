@@ -3,13 +3,14 @@ import type { HourPrice } from "./types.ts";
 
 export const EXALTED = "Metadata/Items/Currency/CurrencyAddModToRare";
 export const DIVINE = "Metadata/Items/Currency/CurrencyModValues";
-export const LOW_CONFIDENCE_BELOW_EX = 100;
+/** Traded value, in Divine, below which the page calls a price doubtful (spec 06). */
+export const LOW_CONFIDENCE_BELOW_DIV = 1;
 
 export type PricedHour = { divineRate: number | null; prices: Map<string, HourPrice> };
 
 /** Prices every currency from the markets of ONE league in ONE hour. */
 export function priceHour(markets: Market[]): PricedHour {
-  const prices = new Map<string, HourPrice>([[EXALTED, { priceEx: 1, lowEx: 1, highEx: 1, volumeEx: null }]]);
+  const prices = new Map<string, HourPrice>([[EXALTED, { priceEx: 1, volumeEx: null }]]);
 
   const base = markets.find((m) => m.market_pair.includes(DIVINE) && m.market_pair.includes(EXALTED));
   const divine = base && priceAgainst(base, DIVINE, EXALTED, 1);
@@ -43,15 +44,8 @@ function priceAgainst(market: Market, currency: string, quote: string, quoteInEx
   const paid = market.volume_traded[quote];
   if (!(sold > 0 && paid > 0)) return null;
 
-  // The ratio field names do not follow price order, so sort after converting.
-  const range = [market.lowest_ratio, market.highest_ratio]
-    .filter((ratio) => ratio[currency] > 0 && ratio[quote] > 0)
-    .map((ratio) => (ratio[quote] / ratio[currency]) * quoteInExalted);
-
   return {
     priceEx: (paid / sold) * quoteInExalted,
-    lowEx: range.length ? Math.min(...range) : null,
-    highEx: range.length ? Math.max(...range) : null,
     volumeEx: paid * quoteInExalted,
   };
 }

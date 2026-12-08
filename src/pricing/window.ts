@@ -11,6 +11,8 @@ export type Window = {
   /** Every hour from the first to the newest stored one, including hours never downloaded. */
   hours: number[];
   leagues: Map<string, Map<number, Market[]>>;
+  /** Newest hour in which each league had a market. */
+  lastTraded: Map<string, number>;
   newestMarkets: Market[];
 };
 
@@ -27,6 +29,7 @@ export async function readWindow(dataDir: string, days: number): Promise<Window>
   const hours = Array.from({ length: (newest - first) / HOUR_SECONDS + 1 }, (_, i) => first + i * HOUR_SECONDS);
 
   const leagues = new Map<string, Map<number, Market[]>>();
+  const lastTraded = new Map<string, number>();
   let newestMarkets: Market[] = [];
   for (const id of inWindow) {
     const { markets } = await storage.readRawHour(id);
@@ -37,8 +40,9 @@ export async function readWindow(dataDir: string, days: number): Promise<Window>
       const list = byHour.get(id) ?? [];
       byHour.set(id, list);
       list.push(market);
+      lastTraded.set(market.league, id); // hours are read oldest first
     }
   }
 
-  return { hours, leagues, newestMarkets };
+  return { hours, leagues, lastTraded, newestMarkets };
 }

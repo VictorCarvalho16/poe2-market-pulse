@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { LOW_CONFIDENCE_BELOW_EX, priceHour } from "../../src/pricing/hour.ts";
+import { LOW_CONFIDENCE_BELOW_DIV, priceHour } from "../../src/pricing/hour.ts";
 import { CHAOS, DIVINE, EXALTED, RATE, chaosDivine, chaosExalted, divineExalted, market } from "./fixtures.ts";
 
 const close = (actual: number | null | undefined, expected: number) =>
@@ -38,20 +38,7 @@ test("UC-03.4 Exalted is 1 and Divine comes from the Divine/Exalted market", () 
   close(divineRate, RATE);
   close(prices.get(DIVINE)?.priceEx, RATE);
   close(prices.get(DIVINE)?.volumeEx, 105031);
-  assert.deepEqual(prices.get(EXALTED), { priceEx: 1, lowEx: 1, highEx: 1, volumeEx: null });
-});
-
-test("UC-03.5 low and high are ordered by price, not by field name", () => {
-  const { prices } = priceHour([divineExalted, chaosDivine]);
-  close(prices.get(DIVINE)?.lowEx, 390);
-  close(prices.get(DIVINE)?.highEx, 485);
-  close(prices.get(CHAOS)?.lowEx, RATE / 14);
-  close(prices.get(CHAOS)?.highEx, RATE / 11);
-});
-
-test("UC-03.5 missing ratios give a price without a range", () => {
-  const noRatios = market([CHAOS, 10, 0, 0], [EXALTED, 300, 0, 0]);
-  assert.deepEqual(priceHour([noRatios]).prices.get(CHAOS), { priceEx: 30, lowEx: null, highEx: null, volumeEx: 300 });
+  assert.deepEqual(prices.get(EXALTED), { priceEx: 1, volumeEx: null });
 });
 
 test("UC-03.6 no volume on either side means no price", () => {
@@ -68,8 +55,12 @@ test("UC-03.6 without a Divine rate there is no conversion", () => {
   assert.equal(prices.has(DIVINE), false);
 });
 
-test("UC-03.7 the doubt threshold is 100 Exalted", () => {
-  assert.equal(LOW_CONFIDENCE_BELOW_EX, 100);
+test("UC-06.10 the doubt threshold is 1 Divine", () => {
+  assert.equal(LOW_CONFIDENCE_BELOW_DIV, 1);
+});
+
+test("UC-06.10 an hour's price carries no range", () => {
+  assert.deepEqual(priceHour([chaosExalted]).prices.get(CHAOS), { priceEx: 15759 / 473, volumeEx: 15759 });
 });
 
 test("UC-03.8 pairs without Exalted or Divine are ignored", () => {

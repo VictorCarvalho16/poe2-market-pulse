@@ -1,6 +1,7 @@
 import { formatChange, formatNumber } from "../domain/format.ts";
 import type { Row, SortDirection, SortKey } from "../domain/rows.ts";
 import { changeClass } from "./Detail.tsx";
+import { HowPricesLink } from "./HowPrices.tsx";
 import { Trust } from "./Trust.tsx";
 
 export type Sort = { key: SortKey; direction: SortDirection } | null;
@@ -13,11 +14,11 @@ type Props = {
   onSelect: (slug: string) => void;
 };
 
-const COLUMNS: { key: SortKey; title: string; className?: string }[] = [
+const COLUMNS: { key: SortKey; title: string; className?: string; tip?: string }[] = [
   { key: "name", title: "Currency" },
   { key: "price", title: "Price" },
   { key: "change", title: "24h" },
-  { key: "low", title: "24h range", className: "wide" },
+  { key: "low", title: "24h low–high", className: "wide", tip: "Lowest and highest hourly price in the last 24 hours, not single trades" },
   { key: "volume", title: "24h volume", className: "wide" },
 ];
 
@@ -26,7 +27,7 @@ export function PriceTable({ rows, selected, sort, onSort, onSelect }: Props) {
     <table>
       <thead>
         <tr>
-          {COLUMNS.map(({ key, title, className }) => {
+          {COLUMNS.map(({ key, title, className, tip }) => {
             const active = sort?.key === key ? sort.direction : null;
             return (
               <th key={key} className={className} aria-sort={active === "asc" ? "ascending" : active ? "descending" : "none"}>
@@ -34,6 +35,11 @@ export function PriceTable({ rows, selected, sort, onSort, onSelect }: Props) {
                   {title}
                   <span aria-hidden>{active === "asc" ? " ↑" : active ? " ↓" : ""}</span>
                 </button>
+                {tip && (
+                  <HowPricesLink className="tip" tip={tip}>
+                    ⓘ
+                  </HowPricesLink>
+                )}
               </th>
             );
           })}

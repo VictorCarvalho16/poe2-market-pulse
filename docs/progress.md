@@ -9,7 +9,7 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 | 03 | [Pricing](specs/03-pricing.md) | implemented, awaiting price check | |
 | 04 | [Catalog](specs/04-catalog.md) | implemented, awaiting name review | |
 | 05 | [Web](specs/05-web.md) | done, awaiting review | 2026-12-08 |
-| 06 | [Launch readiness](specs/06-launch-readiness.md) | specified | |
+| 06 | [Launch readiness](specs/06-launch-readiness.md) | implemented, awaiting in-game check | |
 | 07 | [AWS](specs/07-aws.md) | deferred | |
 | 08 | [After launch](specs/08-after-launch.md) | not started | |
 | CI | [Checks on GitHub Actions](specs/ci.md) | specified | |
@@ -68,7 +68,21 @@ Left out of the first version although heavily traded: catalysts, omens, gems, a
 - [ ] Author tries it on their own screen and phone
 - [x] Added Chaos and Mirror as display currencies (UC-05.1, 05.11), red then green: 77 tests
 
+### 06 · Launch readiness (2026-12-08)
+
+- [x] Red: 23 tests failing for missing behaviour (a few UC-06 tests passed by coincidence at first and were tightened until only a median could pass them)
+- [x] Green: 91 tests pass, typecheck and build pass
+- [x] Code review: hours, reasons and age no longer change with the display currency; a shared `#how-prices` link scrolls to the panel; files from before 06 read as "no prices yet"; offline is told apart from a bug; the panel explains "no Divine price". Red then green: 94 tests (UC-05.1 now expects age from the market, not the display currency)
+- [x] Removed with the behaviour they covered: UC-03.5 (single-trade range), UC-05.2 to 05.4 and the stale test of UC-05.8, replaced by UC-06.2 to 06.8
+- [x] Real data (Standard, 2026-12-08 13:00 UTC): `thin` flags Orb of Transmutation, Orb of Augmentation and Lesser Jeweller's Orb, as measured in the spec; Hardcore 3 of 15
+- [x] Headless Chrome at 375 px: no sideways scroll; badge opens the panel without selecting the row; `#how-prices` opens it; the low–high tip shows on keyboard focus; no commands in the production build
+- [x] Inactive group, ended-league and site-delayed banners checked on a copy of the league index aged by hand (on today's data the challenge leagues are 15 hours quiet, under the 24-hour limit)
+- [ ] Author checks three prices and the 40 names in game (closes 03, 04 and 06)
+
 ## Notes for later specs
+
+- `disagree` flags 11 of 40 currencies in Standard on 2026-12-08 (Regal, Greater Exalted, the Vaal infusers…). If that proves noisy, `DISAGREE_RATIO` in `web/src/domain/rules.ts` is the knob.
+- "No trades since" shows the end of the league's last traded hour, like "Data up to".
 
 - The 24h range is set by the most extreme trades (Divine 120 to 5000 in Standard) and may mislead more than it informs.
 - The 100 Exalted threshold looks low for thin leagues: HC Forbidden Rites shows Divine between 19 and 2000.

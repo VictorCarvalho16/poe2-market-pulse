@@ -56,7 +56,28 @@ tr.selected th button { color: var(--accent); font-weight: 600; }
 
 .up { color: var(--up); }
 .down { color: var(--down); }
-.badge { display: inline-block; margin-left: 6px; font-size: 0.72rem; color: var(--accent); white-space: nowrap; }
+.badge { display: inline-block; margin-left: 6px; font-size: 0.72rem; color: var(--accent); }
+a.badge { text-decoration: underline dotted; }
+.tip { position: relative; margin-left: 4px; color: var(--muted); text-decoration: none; font-size: 0.85rem; }
+.tip:hover::after, .tip:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  right: 0;
+  top: 1.6em;
+  z-index: 1;
+  width: 14rem;
+  padding: 6px 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  font-weight: normal;
+  text-align: left;
+  white-space: normal;
+}
+.how { margin-block: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.how summary { cursor: pointer; font-weight: 600; }
+.how li { margin-block: 6px; line-height: 1.4; }
 .warning { border: 1px solid var(--accent); border-radius: 6px; padding: 8px 12px; }
 .status { padding-block: 32px; text-align: center; }
 .status pre { display: inline-block; text-align: left; }

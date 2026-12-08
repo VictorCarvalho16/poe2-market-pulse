@@ -6,7 +6,7 @@ Hourly price history for the Path of Exile 2 currency exchange, built to run for
 
 ![Price table and Divine Orb chart](docs/screenshot.png)
 
-Values can be shown in Exalted, Divine, Chaos or Mirror.
+Values can be shown in Exalted, Divine, Chaos or Mirror. Each price is the median of its last 3 traded hours, so one odd hour can't move it, and a doubtful price says why in words. The page explains the rules under "How prices are calculated".
 
 ## Why
 
@@ -33,7 +33,7 @@ npm run price     # build the prices into ./data/public
 npm run dev       # open http://localhost:5173
 ```
 
-To update, run `sync` and `price` again and reload the page.
+To update, run `sync` and `price` again and reload the page. After pulling a change to the price rules, run `price` again: it rebuilds `./data/public` from the stored hours.
 
 ```bash
 npm test

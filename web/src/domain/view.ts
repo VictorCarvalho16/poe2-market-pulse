@@ -2,8 +2,10 @@
 
 import type { LeagueEntry } from "../../../src/pricing/types.ts";
 import type { Unit } from "./rows.ts";
+import { DELAYED_AFTER_HOURS, INACTIVE_AFTER_HOURS } from "./rules.ts";
 import { UNITS } from "./units.ts";
 
+const HOUR = 3600;
 const RANGE_HOURS = { "24h": 24, "7d": 168, "14d": 336 };
 
 export type Range = keyof typeof RANGE_HOURS;
@@ -17,7 +19,7 @@ export function parseView(search: string, leagues: LeagueEntry[]): ViewState {
   const range = params.get("range") as Range;
   const unit = params.get("unit") ?? "";
   return {
-    league: leagues.some((l) => l.slug === league) ? league! : leagues[0].slug,
+    league: leagues.some((l) => l.slug === league) ? league! : defaultLeague(leagues),
     unit: Object.hasOwn(UNITS, unit) ? (unit as Unit) : "ex",
     item: params.get("item") || "divine-orb",
     range: RANGES.includes(range) ? range : "7d",
@@ -32,7 +34,23 @@ export function lastHours(hours: number[], values: (number | null)[], range: Ran
   return [hours.slice(-RANGE_HOURS[range]), values.slice(-RANGE_HOURS[range])];
 }
 
-/** True when the newest hour ended more than 3 hours ago. */
-export function isStale(newestHour: number, nowMs: number): boolean {
-  return nowMs / 1000 - (newestHour + 3600) > 3 * 3600;
+/** Newest hour in which any league traded: how far the site's data goes. */
+export function siteNewest(leagues: LeagueEntry[]): number {
+  return Math.max(...leagues.map((l) => l.lastTradedHour));
+}
+
+/** No market in the 24 hours up to the site's newest hour: the league has probably ended. */
+export function isInactive(league: LeagueEntry, leagues: LeagueEntry[]): boolean {
+  return siteNewest(leagues) - league.lastTradedHour >= INACTIVE_AFTER_HOURS * HOUR;
+}
+
+/** Whole hours since the site's newest hour ended, once that is more than 3; otherwise null. */
+export function delayedHours(leagues: LeagueEntry[], nowMs: number): number | null {
+  const late = nowMs / 1000 - (siteNewest(leagues) + HOUR);
+  return late > DELAYED_AFTER_HOURS * HOUR ? Math.floor(late / HOUR) : null;
+}
+
+/** The busiest league that still trades; the index is already ordered busiest first. */
+export function defaultLeague(leagues: LeagueEntry[]): string {
+  return (leagues.find((l) => !isInactive(l, leagues)) ?? leagues[0]).slug;
 }

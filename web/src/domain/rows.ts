@@ -1,11 +1,14 @@
 // Turns the published series into table rows. Pure functions, no React.
 
 import type { LeaguePrices } from "../../../src/pricing/types.ts";
+import { EXALTED } from "../../../src/pricing/hour.ts";
+import { CHANGE_TOLERANCE_HOURS, DISAGREE_RATIO, PRICE_HOURS, PRICE_WINDOW_HOURS } from "./rules.ts";
 import { ratesFor } from "./units.ts";
 
 const HOUR = 3600;
 
 export type Unit = "ex" | "div" | "chaos" | "mirror";
+export type Reason = "thin" | "few-hours" | "disagree" | "no-divine";
 
 export type Row = {
   id: string;
@@ -18,7 +21,10 @@ export type Row = {
   low: number | null;
   high: number | null;
   volume: number | null;
-  doubtful: boolean;
+  /** Why the price should be taken with care; empty when it can be trusted. */
+  reasons: Reason[];
+  /** Traded hours behind the price, up to 3. */
+  hoursUsed: number;
   /** Hours between the latest price and the newest hour of the league. */
   ageHours: number | null;
 };
@@ -35,51 +41,84 @@ export function inUnit(valuesEx: (number | null)[], rates: (number | null)[], un
   });
 }
 
-/** Percent change of the latest value against the one 24 hours before it. */
-export function change24h(hours: number[], values: (number | null)[]): number | null {
-  const last = values.findLastIndex((v) => v !== null);
-  if (last < 0) return null;
-
-  const target = hours[last] - 24 * HOUR;
-  let before: number | null = null;
-  let distance = 3 * HOUR + 1; // up to 3 hours off
-  values.forEach((value, i) => {
-    const off = Math.abs(hours[i] - target);
-    if (value !== null && off < distance) [before, distance] = [value, off];
-  });
-
-  return before ? ((values[last]! - before) / before) * 100 : null;
-}
-
 export function toRows(prices: LeaguePrices, unit: Unit): Row[] {
-  const { hours, lowConfidenceBelowEx } = prices;
+  const { hours } = prices;
   const rates = ratesFor(prices, unit);
-  const newest = hours.at(-1) ?? 0;
-  const lastDay = (values: (number | null)[]) =>
-    values.filter((v, i): v is number => v !== null && hours[i] > newest - 24 * HOUR);
+  const newest = leagueNewest(prices);
+  const divineEx = median(lastTraded(prices.divineRate, newest, PRICE_HOURS).map((i) => prices.divineRate[i]!));
+  const lastDay = (i: number) => i <= newest && hours[i] > hours[newest] - 24 * HOUR;
 
   return prices.currencies.map((c) => {
     const values = inUnit(c.priceEx, rates, unit);
-    const last = values.findLastIndex((v) => v !== null);
-    const lows = lastDay(inUnit(c.lowEx, rates, unit));
-    const highs = lastDay(inUnit(c.highEx, rates, unit));
-    const volumes = lastDay(inUnit(c.volumeEx, rates, unit));
-    const tradedEx = c.volumeEx[last] ?? null;
+    const inWindow = (i: number) => i <= newest && hours[i] > hours[newest] - PRICE_WINDOW_HOURS * HOUR;
+    // The hours behind a price come from the market itself (Exalted), so switching the
+    // display currency changes the numbers, never the hours, reasons or age.
+    const used = lastTraded(c.priceEx, newest, PRICE_HOURS).filter(inWindow);
+    const latest = used.at(-1);
+    const price = median(used.flatMap((i) => (values[i] === null ? [] : [values[i]!])));
+
+    const day = values.flatMap((v, i) => (v !== null && lastDay(i) ? [v] : []));
+    const volumes = inUnit(c.volumeEx, rates, unit).filter((v, i): v is number => v !== null && lastDay(i));
 
     return {
       id: c.id,
       slug: slugFor(c.name),
       name: c.name,
       category: c.category,
-      price: values[last] ?? null,
-      change: change24h(hours, values),
-      low: lows.length ? Math.min(...lows) : null,
-      high: highs.length ? Math.max(...highs) : null,
+      price,
+      change: latest === undefined || price === null ? null : change(price, baseline(hours, values, hours[latest] - 24 * HOUR)),
+      low: day.length ? Math.min(...day) : null,
+      high: day.length ? Math.max(...day) : null,
       volume: volumes.length ? volumes.reduce((a, b) => a + b, 0) : null,
-      doubtful: tradedEx !== null && tradedEx < lowConfidenceBelowEx,
-      ageHours: last < 0 ? null : (newest - hours[last]) / HOUR,
+      reasons: c.id === EXALTED || latest === undefined ? [] : reasonsFor(used.map((i) => c.priceEx[i]!), used.map((i) => c.volumeEx[i] ?? 0), divineEx, prices.lowConfidenceBelowDiv),
+      hoursUsed: used.length,
+      ageHours: latest === undefined ? null : (hours[newest] - hours[latest]) / HOUR,
     };
   });
+}
+
+/** Index of the league's newest hour: the last one in which anything traded. */
+function leagueNewest({ hours, currencies }: LeaguePrices): number {
+  const last = Math.max(-1, ...currencies.map((c) => c.priceEx.findLastIndex((v) => v !== null)));
+  return last < 0 ? hours.length - 1 : last;
+}
+
+/** Indexes of the last `count` non-empty values up to and including `until`, oldest first. */
+function lastTraded(values: (number | null)[], until: number, count: number): number[] {
+  const found: number[] = [];
+  for (let i = until; i >= 0 && found.length < count; i--) if (values[i] !== null) found.unshift(i);
+  return found;
+}
+
+/** Median of up to 3 traded hours nearest to `target`, within the tolerance. */
+function baseline(hours: number[], values: (number | null)[], target: number): number | null {
+  const near = values
+    .map((value, i) => ({ value, off: Math.abs(hours[i] - target), hour: hours[i] }))
+    .filter((h): h is { value: number; off: number; hour: number } => h.value !== null && h.off <= CHANGE_TOLERANCE_HOURS * HOUR)
+    .sort((a, b) => a.off - b.off || b.hour - a.hour)
+    .slice(0, PRICE_HOURS);
+  return median(near.map((h) => h.value));
+}
+
+function change(now: number, before: number | null): number | null {
+  return before ? ((now - before) / before) * 100 : null;
+}
+
+function reasonsFor(pricesEx: number[], volumesEx: number[], divineEx: number | null, belowDiv: number): Reason[] {
+  const reasons: Reason[] = [];
+  const tradedEx = volumesEx.reduce((a, b) => a + b, 0);
+  if (divineEx === null) reasons.push("no-divine");
+  else if (tradedEx < belowDiv * divineEx) reasons.push("thin");
+  if (pricesEx.length < PRICE_HOURS) reasons.push("few-hours");
+  if (Math.max(...pricesEx) > DISAGREE_RATIO * Math.min(...pricesEx)) reasons.push("disagree");
+  return reasons;
+}
+
+function median(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
 function slugFor(name: string): string {

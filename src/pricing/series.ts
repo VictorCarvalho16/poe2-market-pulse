@@ -1,7 +1,7 @@
 // Lines up the priced hours of one league into one array per value.
 
 import type { Market } from "../shared/market.ts";
-import { LOW_CONFIDENCE_BELOW_EX, priceHour } from "./hour.ts";
+import { LOW_CONFIDENCE_BELOW_DIV, priceHour } from "./hour.ts";
 import type { CurrencySeries, LeaguePrices } from "./types.ts";
 
 /** `marketsByHour` has this league's markets; an hour that is absent stays empty. */
@@ -14,7 +14,7 @@ export function buildSeries(hours: number[], marketsByHour: Map<number, Market[]
 
   return {
     updatedAt,
-    lowConfidenceBelowEx: LOW_CONFIDENCE_BELOW_EX,
+    lowConfidenceBelowDiv: LOW_CONFIDENCE_BELOW_DIV,
     hours,
     divineRate: priced.map((hour) => hour?.divineRate ?? null),
     currencies: ids.map((id) => {
@@ -22,8 +22,6 @@ export function buildSeries(hours: number[], marketsByHour: Map<number, Market[]
       return {
         id,
         priceEx: values.map((v) => v?.priceEx ?? null),
-        lowEx: values.map((v) => v?.lowEx ?? null),
-        highEx: values.map((v) => v?.highEx ?? null),
         volumeEx: values.map((v) => v?.volumeEx ?? null),
       };
     }),

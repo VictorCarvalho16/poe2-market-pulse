@@ -19,9 +19,9 @@ Actor: a player who has run `sync`.
 | UC-03.2 Through Divine | it traded only against Divine | that price is converted with the Divine rate of the same hour |
 | UC-03.3 Two markets | it traded against both | the market with the larger value in Exalted wins |
 | UC-03.4 Base currencies | any hour | Exalted is 1; Divine comes from the Divine/Exalted market |
-| UC-03.5 Range | ratios in either order | low is the smaller price and high the larger |
+| UC-03.5 Range | — | removed by spec 06 (UC-06.10) |
 | UC-03.6 No trade | zero volume, or no Divine rate for a conversion | no price |
-| UC-03.7 Confidence | any price | its traded value is published, with the threshold below which it is doubtful (100 Exalted) |
+| UC-03.7 Confidence | any price | its traded value is published, with the threshold below which it is doubtful (1 Divine since spec 06, UC-06.10) |
 | UC-03.8 Other pairs | a market without Exalted or Divine | it is not used |
 | UC-03.9 Leagues | several leagues | private ones are ignored; most markets in the newest hour first; ended leagues last |
 | UC-03.10 Series | hours missing or without trade | all series line up, one entry per hour of the last 14 days of stored data, empty where unknown |

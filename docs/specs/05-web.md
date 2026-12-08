@@ -5,7 +5,7 @@
 ## One page
 
 - **Header:** league selector, Exalted/Divine/Chaos/Mirror toggle, "data up to <time>" in the viewer's time zone.
-- **Table:** name, price, 24h change, 24h range, 24h volume. Search by name, filter by category, sort by any column.
+- **Table:** name, price, 24h change, 24h low–high, 24h volume (how each is computed: [spec 06](06-launch-readiness.md)). Search by name, filter by category, sort by any column.
 - **Chart:** selecting a row shows its price over 14 days (24h / 7d / 14d), with gaps where nothing traded.
 - **Footer:** the GGG non-affiliation notice.
 
@@ -13,7 +13,7 @@
 
 - League, currency toggle and selected item live in the URL, so a view can be shared and survives reload.
 - Low-confidence prices are marked with an icon and a short explanation, not colour alone. The same applies to up and down.
-- Loading, empty, error and stale (newest hour older than 3 hours) states each say what happened.
+- Loading, empty, error and stale states each say what happened. Spec 06 rewrote them for visitors and added the inactive-league banner.
 - Works on a phone beside the game, and with the keyboard.
 
 On a phone the table comes before the chart, so prices are on the first screen.

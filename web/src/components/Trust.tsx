@@ -1,19 +1,32 @@
-import type { Row } from "../domain/rows.ts";
+import type { Reason, Row } from "../domain/rows.ts";
+import { OLD_AFTER_HOURS } from "../domain/rules.ts";
+import { HowPricesLink } from "./HowPrices.tsx";
 
-/** Says in words why a price should be taken with care. */
+/** Says in words why a price should be taken with care, and links to the explanation. */
 export function Trust({ row }: { row: Row }) {
   return (
     <>
-      {row.doubtful && (
-        <span className="badge" title="Very little was traded in that hour, so one odd trade can move the price">
-          ⚠ low volume
-        </span>
+      {row.reasons.length > 0 && (
+        <HowPricesLink className="badge">⚠ Low confidence: {row.reasons.map((r) => reasonText(r, row.hoursUsed)).join(", ")}</HowPricesLink>
       )}
-      {row.ageHours !== null && row.ageHours > 3 && (
+      {row.ageHours !== null && row.ageHours > OLD_AFTER_HOURS && (
         <span className="badge" title="Nothing traded since then">
           ⏱ {row.ageHours}h old
         </span>
       )}
     </>
   );
+}
+
+function reasonText(reason: Reason, hoursUsed: number): string {
+  switch (reason) {
+    case "thin":
+      return "little traded";
+    case "no-divine":
+      return "no Divine price to judge volume";
+    case "few-hours":
+      return hoursUsed === 1 ? "only 1 hour" : `only ${hoursUsed} hours`;
+    case "disagree":
+      return "hours disagree";
+  }
 }
