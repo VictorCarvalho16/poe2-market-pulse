@@ -2,18 +2,17 @@
 
 import { parseArgs } from "node:util";
 import { fetchHour } from "./collect/api.ts";
-import { ingest } from "./collect/ingest.ts";
 import { summariseHour } from "./collect/inspect.ts";
 import { FileStorage } from "./collect/storage.ts";
+import { exitCodeFor, sync } from "./collect/sync.ts";
 import { HOUR_SECONDS, toHourId } from "./shared/time.ts";
 
 const HELP = `usage: node src/cli.ts <command> [options]
 
 commands:
-  ingest [--data dir] [--from unixHour | --hours-ago N] [--max N]
-      Download hours from where the last run stopped.
-      --from and --hours-ago only apply on the first run.
-      example: node src/cli.ts ingest --hours-ago 24 --max 24
+  sync [--data dir] [--days N]
+      Download the hours of the last N days (default 14) that are not stored yet.
+      example: node src/cli.ts sync --days 2
 
   inspect [unixHour]
       Print a summary of one hour without storing it (default: 2 hours ago).
@@ -32,29 +31,22 @@ function hoursAgo(hours: number): number {
   return toHourId(Date.now() / 1000) - hours * HOUR_SECONDS;
 }
 
-async function runIngest(args: string[]): Promise<void> {
+async function runSync(args: string[]): Promise<void> {
   const { values } = parseArgs({
     args,
     options: {
       data: { type: "string", default: "./data" },
-      from: { type: "string" },
-      "hours-ago": { type: "string", default: "24" },
-      max: { type: "string", default: "24" },
+      days: { type: "string", default: "14" },
     },
   });
+  const days = positiveInteger(values.days, "--days");
 
-  const startId = values.from
-    ? toHourId(positiveInteger(values.from, "--from"))
-    : hoursAgo(positiveInteger(values["hours-ago"], "--hours-ago"));
-  const maxHours = positiveInteger(values.max, "--max");
-
-  const summary = await ingest({
-    storage: new FileStorage(values.data),
-    startId,
-    maxHours,
-    log: (msg) => console.log(msg),
-  });
-  console.log(JSON.stringify(summary));
+  const summary = await sync({ storage: new FileStorage(values.data), days, log: (msg) => console.log(msg) });
+  console.log(
+    `done: ${summary.downloaded} downloaded, ${summary.alreadyPresent} already present, ` +
+      `${summary.failed.length} failed, ${summary.notPublished} not published yet`,
+  );
+  process.exitCode = exitCodeFor(summary);
 }
 
 async function runInspect(args: string[]): Promise<void> {
@@ -77,7 +69,7 @@ async function runInspect(args: string[]): Promise<void> {
   for (const t of summary.topByVolume) console.log(`  ${t.volume}\t${t.marketId}`);
 }
 
-const commands: Record<string, (args: string[]) => Promise<void>> = { ingest: runIngest, inspect: runInspect };
+const commands: Record<string, (args: string[]) => Promise<void>> = { sync: runSync, inspect: runInspect };
 const [name, ...args] = process.argv.slice(2);
 
 if (name === "--help" || name === "-h" || args.includes("--help") || args.includes("-h")) {

@@ -11,6 +11,7 @@
 - `cli.ts sync [--days 14]` downloads every ended hour in the window that is not stored yet.
 - Hours already on disk are not requested again.
 - It stops cleanly at the newest published hour.
+- A server or network failure skips that hour and continues. A client error (4xx, or 429 after all retries) stops the run.
 - Interrupting and rerunning loses at most the hour in flight.
 - Progress is readable: `120/336 hours, 2026-11-29 14:00 UTC`.
 - It ends with a summary: downloaded, already present, failed.
@@ -18,9 +19,11 @@
 
 `sync` replaces `ingest`. The list of stored files says what is missing, so the cursor goes away.
 
+Cases and their tests: [use cases](../use-cases/02-collection.md).
+
 ## Done when
 
-- [ ] A first run fills 14 days (336 hours at most)
-- [ ] An immediate second run makes no request for stored hours
-- [ ] A gap in the middle of the window is filled
-- [ ] Tests cover the three cases above with the fake API
+- [x] A first run fills 14 days (336 hours at most)
+- [x] An immediate second run makes no request for stored hours
+- [x] A gap in the middle of the window is filled
+- [x] Every use case test passes, with the fake API

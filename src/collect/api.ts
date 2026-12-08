@@ -11,6 +11,9 @@ export type HourResult =
   | { kind: "ok"; id: number; nextId: number; body: string; data: ExchangeResponse }
   | { kind: "not_ready"; id: number };
 
+/** The API refused the request (4xx, or 429 after all retries). Asking again would not help. */
+export class ClientError extends Error {}
+
 export type FetchLike = (url: string, init: { headers: Record<string, string> }) => Promise<Response>;
 export type Sleep = (ms: number) => Promise<void>;
 
@@ -75,7 +78,7 @@ export async function fetchHour(id: number, opts: ClientOptions = {}): Promise<H
     }
 
     if (res.status === 429) {
-      if (attempt >= maxRetries) throw new Error(`429 on ${id} after ${attempt} retries`);
+      if (attempt >= maxRetries) throw new ClientError(`429 on ${id} after ${attempt} retries`);
       const retryAfter = Number(res.headers.get("retry-after"));
       const wait = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : backoffMs(attempt);
       log(`429 on ${id}, waiting ${wait}ms`);
@@ -97,7 +100,8 @@ export async function fetchHour(id: number, opts: ClientOptions = {}): Promise<H
       if (safeNextId(body) === id) return { kind: "not_ready", id, delayMs: rateLimitDelayMs(res.headers) };
     }
 
-    if (!res.ok) throw new Error(`HTTP ${res.status} on ${id}; not retrying a client error`);
+    if (res.status >= 400) throw new ClientError(`HTTP ${res.status} on ${id}; not retrying a client error`);
+    if (!res.ok) throw new Error(`unexpected HTTP ${res.status} on ${id}`);
 
     const delayMs = rateLimitDelayMs(res.headers);
     const body = await res.text();

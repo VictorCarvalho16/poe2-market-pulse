@@ -7,7 +7,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "ingest": "node src/cli.ts ingest",
+    "sync": "node src/cli.ts sync",
     "inspect": "node src/cli.ts inspect",
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"

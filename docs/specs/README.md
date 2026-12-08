@@ -35,6 +35,7 @@ Status is tracked in [progress.md](../progress.md).
 
 - Data flows one way: `collect -> pricing -> web`. A module never imports from a later one.
 - Modules talk through files with a documented shape, so each can be run and tested alone.
+- Use cases and their tests are written and reviewed before the implementation.
 - `npm test` and `npm run typecheck` pass, and tests never call the real API.
 - The README says how to run what was delivered.
 - The ground rules in the [main README](../../README.md#ground-rules) still apply.

@@ -8,22 +8,28 @@ import { fileURLToPath } from "node:url";
 const CLI = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
 const run = (...args: string[]) => spawnSync(process.execPath, [CLI, ...args], { encoding: "utf8" });
 
-test("--help lists every command", () => {
+test("UC-02.11 --help lists every command", () => {
   const res = run("--help");
   assert.equal(res.status, 0);
-  assert.match(res.stdout, /ingest/);
+  assert.match(res.stdout, /sync \[--data dir\] \[--days N\]/);
   assert.match(res.stdout, /inspect/);
 });
 
-test("an invalid value names the argument", () => {
-  const res = run("ingest", "--max", "abc");
+test("UC-02.11 an invalid value names the argument", () => {
+  const res = run("sync", "--days", "abc");
   assert.equal(res.status, 2);
-  assert.match(res.stderr, /--max must be a positive whole number, got "abc"/);
+  assert.match(res.stderr, /--days must be a positive whole number, got "abc"/);
 });
 
 test("unknown command and unknown option are usage errors", () => {
   assert.equal(run("nope").status, 2);
-  assert.equal(run("ingest", "--nope").status, 2);
+  assert.equal(run("inspect", "--nope").status, 2);
+});
+
+test("UC-02.11 ingest is no longer a command", () => {
+  const res = run("ingest", "--max", "abc");
+  assert.equal(res.status, 2);
+  assert.match(res.stderr, /unknown command "ingest"/);
 });
 
 test("inspect refuses an hour that has not ended", () => {

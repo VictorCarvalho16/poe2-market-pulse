@@ -27,17 +27,19 @@ npm install                                      # type checking only
 npm test                                         # unit tests (node:test, fake API)
 npm run typecheck
 node src/cli.ts --help                           # every command
-node src/cli.ts ingest --hours-ago 24 --max 24   # first run: last 24h into ./data
-node src/cli.ts ingest                           # later runs: resume from data/state/cursor.json
+node src/cli.ts sync                             # last 14 days into ./data, only what is missing
+node src/cli.ts sync --days 2                    # a smaller window
 node src/cli.ts inspect                          # summary of the hour that started 2 hours ago
 node src/cli.ts inspect 1795773600               # a specific hour (unix seconds)
 ```
+
+How work is done here (goals, red, green, refactor): [CLAUDE.md](CLAUDE.md).
 
 ## Layout
 
 ```
 src/cli.ts     arguments in, one module called
-src/collect/   API client, ingestion, storage
+src/collect/   API client, sync, storage
 src/shared/    market types, hour arithmetic
 test/          mirrors src/
 ```
