@@ -15,7 +15,9 @@ Done in order. Each one leaves the project working and is reviewed before the ne
 | 03 | [Pricing](03-pricing.md) | Turn markets into prices | read prices as JSON |
 | 04 | [Catalog](04-catalog.md) | Names and categories | see "Divine Orb", not a metadata path |
 | 05 | [Web](05-web.md) | Show it | use the page locally |
-| 06 | [AWS](06-aws.md) | Run it unattended | share a public link |
+| 06 | [Launch readiness](06-launch-readiness.md) | Trustworthy numbers, visitor messages | show the page to strangers |
+| 07 | [AWS](07-aws.md) | Run it unattended | share a public link |
+| 08 | [After launch](08-after-launch.md) | Converter, row trends, favourites | use it while playing |
 
 Status is tracked in [progress.md](../progress.md).
 

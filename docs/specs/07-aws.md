@@ -1,4 +1,4 @@
-# 06 · AWS (deferred)
+# 07 · AWS (deferred)
 
 **Goal:** a public link that stays current on its own for under US$1 a month.
 

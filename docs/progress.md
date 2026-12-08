@@ -9,7 +9,9 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 | 03 | [Pricing](specs/03-pricing.md) | implemented, awaiting price check | |
 | 04 | [Catalog](specs/04-catalog.md) | implemented, awaiting name review | |
 | 05 | [Web](specs/05-web.md) | done, awaiting review | 2026-12-08 |
-| 06 | [AWS](specs/06-aws.md) | deferred | |
+| 06 | [Launch readiness](specs/06-launch-readiness.md) | specified | |
+| 07 | [AWS](specs/07-aws.md) | deferred | |
+| 08 | [After launch](specs/08-after-launch.md) | not started | |
 
 ## Waiting on the author
 
