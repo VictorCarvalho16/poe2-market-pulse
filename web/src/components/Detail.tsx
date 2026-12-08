@@ -2,22 +2,21 @@ import { useMemo } from "react";
 import type { LeaguePrices } from "../../../src/pricing/types.ts";
 import { formatChange, formatNumber } from "../domain/format.ts";
 import { inUnit, type Row, type Unit } from "../domain/rows.ts";
-import { ratesFor, UNITS } from "../domain/units.ts";
+import { ratesFor } from "../domain/units.ts";
 import { lastHours, RANGES, type Range } from "../domain/view.ts";
 import { Chart } from "./Chart.tsx";
 import { Toggle } from "./Toggle.tsx";
 import { Trust } from "./Trust.tsx";
 
-type Props = { row: Row; prices: LeaguePrices; unit: Unit; range: Range; onRange: (range: Range) => void };
+type Props = { row: Row; prices: LeaguePrices; unit: Unit; unitName: string; range: Range; onRange: (range: Range) => void };
 
-export function Detail({ row, prices, unit, range, onRange }: Props) {
+export function Detail({ row, prices, unit, unitName, range, onRange }: Props) {
   const [hours, values] = useMemo(() => {
     const series = prices.currencies.find((c) => c.id === row.id)!;
     return lastHours(prices.hours, inUnit(series.priceEx, ratesFor(prices, unit), unit), range);
   }, [prices, row.id, unit, range]);
 
   const traded = values.filter((v) => v !== null);
-  const unitName = UNITS[unit];
 
   return (
     <section className="detail" aria-label={`${row.name} history`}>

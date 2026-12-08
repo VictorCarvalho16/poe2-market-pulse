@@ -15,7 +15,7 @@ Actor: a player looking at the page. "Newest hour" is the last hour of the leagu
 
 | Case | Given | Then |
 |------|-------|------|
-| UC-05.1 Display currency | Exalted, Divine, Chaos or Mirror selected | every value is in it, using that currency's price of the same hour; an hour where it did not trade has no value |
+| UC-05.1 Display currency | any currency of the catalog selected | every value is in it, using that currency's price of the same hour; an hour where it did not trade has no value |
 | UC-05.2 24h change | — | replaced by UC-06.2 (medians instead of single hours) |
 | UC-05.3 24h range and volume | — | replaced by UC-06.3 (range of hourly prices) |
 | UC-05.4 Trust | — | replaced by UC-06.4 to 06.6 (reasons in words) |
@@ -26,6 +26,7 @@ Actor: a player looking at the page. "Newest hour" is the last hour of the leagu
 | UC-05.9 Numbers | values from millions to fractions | readable at a glance; below 0.0001 they read as a fraction, such as 1/72K |
 | UC-05.10 Phone and keyboard | 375 px wide, or no mouse | no sideways scrolling; everything reachable (checked in a browser) |
 
-| UC-05.11 Unavailable currency | the league never traded the chosen currency | its button is disabled and the page shows Exalted |
+| UC-05.11 Unavailable currency | the league never traded the chosen currency | it is not offered, and the page shows Exalted |
+| UC-05.12 Choosing the currency | a league's published currencies | one select offers every currency it traded: Exalted, Divine, Chaos and Mirror first, then the catalog order; it is kept in the URL by name, and older links (`unit=div`, `chaos`, `mirror`, `ex`) still open the same currency |
 
 Defaults: Exalted, the busiest active league (UC-06.9), Divine Orb, 7 days.

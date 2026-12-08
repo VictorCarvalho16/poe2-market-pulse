@@ -3,7 +3,7 @@
 import type { LeagueEntry } from "../../../src/pricing/types.ts";
 import type { Unit } from "./rows.ts";
 import { DELAYED_AFTER_HOURS, INACTIVE_AFTER_HOURS } from "./rules.ts";
-import { UNITS } from "./units.ts";
+import { EXALTED_UNIT, LEGACY_UNITS } from "./units.ts";
 
 const HOUR = 3600;
 const RANGE_HOURS = { "24h": 24, "7d": 168, "14d": 336 };
@@ -18,9 +18,11 @@ export function parseView(search: string, leagues: LeagueEntry[]): ViewState {
   const league = params.get("league");
   const range = params.get("range") as Range;
   const unit = params.get("unit") ?? "";
+  const known = Object.hasOwn(LEGACY_UNITS, unit) ? LEGACY_UNITS[unit] : unit;
   return {
     league: leagues.some((l) => l.slug === league) ? league! : defaultLeague(leagues),
-    unit: Object.hasOwn(UNITS, unit) ? (unit as Unit) : "ex",
+    // Whether the league traded it is checked once its prices are loaded (pickUnit).
+    unit: /^[a-z0-9]+(-[a-z0-9]+)*$/.test(known) ? known : EXALTED_UNIT,
     item: params.get("item") || "divine-orb",
     range: RANGES.includes(range) ? range : "7d",
   };

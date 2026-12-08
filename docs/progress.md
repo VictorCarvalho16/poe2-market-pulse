@@ -79,6 +79,15 @@ Left out of the first version although heavily traded: catalysts, omens, gems, a
 - [x] Inactive group, ended-league and site-delayed banners checked on a copy of the league index aged by hand (on today's data the challenge leagues are 15 hours quiet, under the 24-hour limit)
 - [ ] Author checks three prices and the 40 names in game (closes 03, 04 and 06)
 
+### 05 · Display currency as a select (2026-12-08)
+
+Asked by the author after 06: compare against any currency, not only Exalted, Divine, Chaos and Mirror.
+
+- [x] Use cases UC-05.1 and 05.11 widened, UC-05.12 added
+- [x] Red: 24 tests failing (the unit became a currency slug, so older tests failed until it was recognised), then green: 98 tests, typecheck and build pass
+- [x] `?unit=gold` used to be rejected by the URL parser; the parser can't know a league's currencies, so that case moved to `pickUnit` (UC-05.11) and the URL test now uses a value that isn't a slug
+- [x] Headless Chrome at 375 px: 40 options in Standard, the usual four first; Regal Orb follows through the table, chart and URL; `?unit=div` still opens Divine; no sideways scroll
+
 ## Notes for later specs
 
 - `disagree` flags 11 of 40 currencies in Standard on 2026-12-08 (Regal, Greater Exalted, the Vaal infusers…). If that proves noisy, `DISAGREE_RATIO` in `web/src/domain/rules.ts` is the knob.

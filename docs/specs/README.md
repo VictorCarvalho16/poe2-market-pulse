@@ -30,7 +30,7 @@ Status is tracked in [progress.md](../progress.md).
 | Topic | Decision |
 |-------|----------|
 | First version answers | Current prices and trend |
-| Display currency | Toggle between Exalted, Divine, Chaos and Mirror (last two added after the first page) |
+| Display currency | A select of every currency the league traded, Exalted by default (Chaos and Mirror were added after the first page, the rest after spec 06) |
 | Items shown | About 40 main currencies, names reviewed by hand |
 | History | Last 14 days |
 | Hosting | Local first, AWS afterwards |

@@ -6,7 +6,7 @@ Hourly price history for the Path of Exile 2 currency exchange, built to run for
 
 ![Price table and Divine Orb chart](docs/screenshot.png)
 
-Values can be shown in Exalted, Divine, Chaos or Mirror. Each price is the median of its last 3 traded hours, so one odd hour can't move it, and a doubtful price says why in words. The page explains the rules under "How prices are calculated".
+Values can be shown in any traded currency: Exalted by default, or Divine, Chaos, Mirror, Regal and the rest. Each price is the median of its last 3 traded hours, so one odd hour can't move it, and a doubtful price says why in words. The page explains the rules under "How prices are calculated".
 
 ## Why
 

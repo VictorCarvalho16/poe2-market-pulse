@@ -4,7 +4,7 @@
 
 ## One page
 
-- **Header:** league selector, Exalted/Divine/Chaos/Mirror toggle, "data up to <time>" in the viewer's time zone.
+- **Header:** league selector, display currency selector (any currency the league traded, Exalted by default), "data up to <time>" in the viewer's time zone.
 - **Table:** name, price, 24h change, 24h low–high, 24h volume (how each is computed: [spec 06](06-launch-readiness.md)). Search by name, filter by category, sort by any column.
 - **Chart:** selecting a row shows its price over 14 days (24h / 7d / 14d), with gaps where nothing traded.
 - **Footer:** the GGG non-affiliation notice.

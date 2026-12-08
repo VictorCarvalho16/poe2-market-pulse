@@ -40,14 +40,14 @@ const c = (price: Record<number, number>, volume?: Record<number, number>) => ({
   volumeEx: at(volume ?? Object.fromEntries(Object.keys(price).map((i) => [i, 1000]))),
 });
 
-function rowsOf(currencies: Record<string, Partial<PublishedSeries>>, unit: Unit = "ex", withExalted = exalted) {
+function rowsOf(currencies: Record<string, Partial<PublishedSeries>>, unit: Unit = "exalted-orb", withExalted = exalted) {
   const { prices } = league(30, { "Exalted Orb": withExalted, ...currencies });
   return Object.fromEntries(toRows(prices, unit).map((row) => [row.name, row]));
 }
 
 test("UC-05.1 Divine values use the rate of the same hour", () => {
-  assert.deepEqual(inUnit([400, 400, 400, null], [200, 100, null, 100], "div"), [2, 4, null, null]);
-  assert.deepEqual(inUnit([400, null], [null, null], "ex"), [400, null]);
+  assert.deepEqual(inUnit([400, 400, 400, null], [200, 100, null, 100], "divine-orb"), [2, 4, null, null]);
+  assert.deepEqual(inUnit([400, null], [null, null], "exalted-orb"), [400, null]);
 });
 
 test("UC-06.1 one unusual hour among the last 3 does not move the price", () => {
@@ -101,13 +101,13 @@ test("UC-06.3 low–high is the range of hourly prices over 24 hours, with the v
 });
 
 test("UC-06.3 every number on a row follows the displayed currency", () => {
-  const { A } = rowsOf({ A: c({ 6: 400, 27: 400, 28: 400, 29: 600 }, { 6: 1000, 27: 1000, 28: 1000, 29: 2000 }) }, "div");
+  const { A } = rowsOf({ A: c({ 6: 400, 27: 400, 28: 400, 29: 600 }, { 6: 1000, 27: 1000, 28: 1000, 29: 2000 }) }, "divine-orb");
   assert.deepEqual([A.price, A.low, A.high, A.volume], [2, 2, 3, 25]);
 });
 
 test("UC-06.3 a league that stopped trading is read up to its own newest hour", () => {
   const ended = { id: EXALTED, priceEx: at(Object.fromEntries(Array.from({ length: 21 }, (_, i) => [i, 1]))) };
-  const { A } = rowsOf({ A: c({ 10: 7, 19: 9, 20: 9 }) }, "ex", ended);
+  const { A } = rowsOf({ A: c({ 10: 7, 19: 9, 20: 9 }) }, "exalted-orb", ended);
   assert.deepEqual([A.price, A.low, A.high, A.ageHours], [9, 7, 9, 0]);
 });
 
@@ -143,13 +143,13 @@ test("UC-06.5 the Divine rate behind 'thin' looks back over 14 days", () => {
   });
   Object.assign(prices.currencies[0], recent(70));
   Object.assign(prices.currencies[1], recent(63));
-  assert.deepEqual(toRows(prices, "ex").map((r) => r.reasons), [[], ["thin"]]);
+  assert.deepEqual(toRows(prices, "exalted-orb").map((r) => r.reasons), [[], ["thin"]]);
 });
 
 test("UC-06.5 with no Divine price, volume can't be judged and says so", () => {
   const { hours, prices } = league(30, { "Exalted Orb": exalted, A: {} }, null);
   Object.assign(prices.currencies[1], { priceEx: hours.map((_, i) => (i >= 28 ? 10 : null)), volumeEx: hours.map(() => 1) });
-  const [ex, a] = toRows(prices, "ex");
+  const [ex, a] = toRows(prices, "exalted-orb");
   assert.deepEqual([ex.reasons, a.reasons], [[], ["no-divine", "few-hours"]]);
 });
 
@@ -157,7 +157,7 @@ test("UC-06.4 switching the display currency doesn't change which hours a price 
   // Chaos traded only in hour 29; A traded healthily in 27, 28 and 29.
   const chaos = c({ 29: 20 });
   const ex = rowsOf({ "Chaos Orb": chaos, A: c({ 27: 10, 28: 10, 29: 10 }) }).A;
-  const inChaos = rowsOf({ "Chaos Orb": chaos, A: c({ 27: 10, 28: 10, 29: 10 }) }, "chaos").A;
+  const inChaos = rowsOf({ "Chaos Orb": chaos, A: c({ 27: 10, 28: 10, 29: 10 }) }, "chaos-orb").A;
   assert.deepEqual([ex.reasons, ex.hoursUsed, ex.ageHours], [[], 3, 0]);
   assert.deepEqual([inChaos.price, inChaos.reasons, inChaos.hoursUsed, inChaos.ageHours], [0.5, [], 3, 0]);
 });

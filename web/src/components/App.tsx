@@ -2,14 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import type { LeagueEntry } from "../../../src/pricing/types.ts";
 import { loadLeagues, loadPrices } from "../data/load.ts";
 import { useLoad } from "../data/use-load.ts";
-import { filterRows, sortRows, toRows, type SortKey, type Unit } from "../domain/rows.ts";
-import { availableUnits, UNITS } from "../domain/units.ts";
+import { filterRows, sortRows, toRows, type SortKey } from "../domain/rows.ts";
+import { EXALTED_UNIT, pickUnit, unitOptions } from "../domain/units.ts";
 import { delayedHours, isInactive, parseView, toSearch, type ViewState } from "../domain/view.ts";
 import { Detail } from "./Detail.tsx";
 import { HowPrices } from "./HowPrices.tsx";
 import { PriceTable, type Sort } from "./PriceTable.tsx";
 import { Failure, Loading } from "./Status.tsx";
-import { Toggle } from "./Toggle.tsx";
 import { useNarrow } from "./use-narrow.ts";
 
 const get = (url: string) => fetch(url, { cache: "no-cache" });
@@ -46,8 +45,9 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
   const prices = useLoad(`${view.league}#${attempt}`, () => loadPrices(get, view.league));
   const data = prices.status === "ready" ? prices.data : null;
   // A shared link may ask for a currency this league never traded.
-  const units = data ? availableUnits(data) : null;
-  const unit = units && !units.includes(view.unit) ? "ex" : view.unit;
+  const units = useMemo(() => (data ? unitOptions(data) : []), [data]);
+  const unit = data ? pickUnit(view.unit, units) : view.unit;
+  const unitName = units.find(([u]) => u === unit)?.[1] ?? "Exalted Orb";
   const rows = useMemo(() => (data ? toRows(data, unit) : []), [data, unit]);
 
   const filtered = filterRows(rows, { query, category });
@@ -63,7 +63,7 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
     setSort((s) => ({ key, direction: s?.key === key && s.direction === "desc" ? "asc" : s?.key === key ? "desc" : key === "name" ? "asc" : "desc" }));
 
   const chart = data && selected && (
-    <Detail key="chart" row={selected} prices={data} unit={unit} range={view.range} onRange={(range) => change({ range })} />
+    <Detail key="chart" row={selected} prices={data} unit={unit} unitName={unitName} range={view.range} onRange={(range) => change({ range })} />
   );
   const listing = data && selected && (
     <section key="list" aria-label="Prices">
@@ -121,13 +121,16 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
             )}
           </select>
         </label>
-        <Toggle
-          label="Display currency"
-          value={unit}
-          options={Object.entries(UNITS) as [Unit, string][]}
-          disabled={units ? (Object.keys(UNITS) as Unit[]).filter((u) => !units.includes(u)) : []}
-          onChange={(unit) => change({ unit })}
-        />
+        <label>
+          Show prices in
+          <select value={unit} onChange={(e) => change({ unit: e.target.value })} disabled={!data}>
+            {(units.length ? units : [[EXALTED_UNIT, "Exalted Orb"] as const]).map(([u, name]) => (
+              <option key={u} value={u}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
         {newest !== undefined && <span className="muted">Data up to {formatTime(newest + 3600)}</span>}
       </div>
 

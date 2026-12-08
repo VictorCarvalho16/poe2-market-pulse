@@ -3,11 +3,12 @@
 import type { LeaguePrices } from "../../../src/pricing/types.ts";
 import { EXALTED } from "../../../src/pricing/hour.ts";
 import { CHANGE_TOLERANCE_HOURS, DISAGREE_RATIO, PRICE_HOURS, PRICE_WINDOW_HOURS } from "./rules.ts";
-import { ratesFor } from "./units.ts";
+import { EXALTED_UNIT, ratesFor, slugFor } from "./units.ts";
 
 const HOUR = 3600;
 
-export type Unit = "ex" | "div" | "chaos" | "mirror";
+/** The display currency, named by its slug, e.g. "divine-orb". */
+export type Unit = string;
 export type Reason = "thin" | "few-hours" | "disagree" | "no-divine";
 
 export type Row = {
@@ -34,7 +35,7 @@ export type SortDirection = "asc" | "desc";
 
 /** `rates` is the Exalted price of `unit` per hour (see ratesFor). */
 export function inUnit(valuesEx: (number | null)[], rates: (number | null)[], unit: Unit): (number | null)[] {
-  if (unit === "ex") return valuesEx;
+  if (unit === EXALTED_UNIT) return valuesEx;
   return valuesEx.map((value, i) => {
     const rate = rates[i];
     return value === null || !rate ? null : value / rate;
@@ -119,10 +120,6 @@ function median(values: number[]): number | null {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = sorted.length >> 1;
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-}
-
-function slugFor(name: string): string {
-  return name.toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
 export function filterRows(rows: Row[], { query, category }: { query: string; category: string }): Row[] {

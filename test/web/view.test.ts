@@ -10,7 +10,7 @@ const leagues = [
   { slug: "standard", name: "Standard", markets: 2, lastTradedHour: NEWEST },
   { slug: "hardcore", name: "Hardcore", markets: 1, lastTradedHour: NEWEST },
 ];
-const defaults = { league: "standard", unit: "ex", item: "divine-orb", range: "7d" } as const;
+const defaults = { league: "standard", unit: "exalted-orb", item: "divine-orb", range: "7d" } as const;
 
 test("UC-05.6 a range keeps the last hours and their gaps", () => {
   const hours = Array.from({ length: 200 }, (_, i) => i * 3600);
@@ -24,13 +24,13 @@ test("UC-05.6 a range keeps the last hours and their gaps", () => {
 });
 
 test("UC-05.7 the view round-trips through the URL", () => {
-  const view = { league: "hardcore", unit: "div", item: "chaos-orb", range: "24h" } as const;
+  const view = { league: "hardcore", unit: "divine-orb", item: "chaos-orb", range: "24h" } as const;
   assert.deepEqual(parseView(toSearch(view), leagues), view);
 });
 
 test("UC-05.7 missing or unknown values fall back to the defaults", () => {
   assert.deepEqual(parseView("", leagues), defaults);
-  assert.deepEqual(parseView("?league=nope&unit=gold&range=1y", leagues), defaults);
+  assert.deepEqual(parseView("?league=nope&unit=Not%20a%20currency&range=1y", leagues), defaults);
 });
 
 test("UC-06.7 a league quiet for 24 hours or more is inactive", () => {
