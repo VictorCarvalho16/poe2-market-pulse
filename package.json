@@ -8,6 +8,7 @@
   },
   "scripts": {
     "sync": "node src/cli.ts sync",
+    "price": "node src/cli.ts price",
     "inspect": "node src/cli.ts inspect",
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"

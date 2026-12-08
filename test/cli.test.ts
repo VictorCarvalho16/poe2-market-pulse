@@ -13,6 +13,7 @@ test("UC-02.11 --help lists every command", () => {
   assert.equal(res.status, 0);
   assert.match(res.stdout, /sync \[--data dir\] \[--days N\]/);
   assert.match(res.stdout, /inspect/);
+  assert.match(res.stdout, /price \[--data dir\]/);
 });
 
 test("UC-02.11 an invalid value names the argument", () => {
@@ -36,4 +37,11 @@ test("inspect refuses an hour that has not ended", () => {
   const res = run("inspect", "4102444800");
   assert.equal(res.status, 2);
   assert.match(res.stderr, /has not ended/);
+});
+
+test("UC-03.12 price without data explains what to do, with no stack trace", () => {
+  const res = run("price", "--data", "/nonexistent-pmp");
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /run `sync` first/);
+  assert.doesNotMatch(res.stderr, /\n\s+at /);
 });

@@ -15,6 +15,8 @@
 
 ## Display values
 
+Computed by the page (spec 05) from the published series:
+
 - Divine view: `price in Exalted / Divine rate of that hour`. Without a rate, that hour has no Divine price.
 - 24h change: latest price against the one 24 hours earlier (up to 3 hours off), computed in the displayed currency. Otherwise empty.
 
@@ -30,14 +32,16 @@
 ```
 data/public/leagues.json                 [{ slug, name, markets }], default first
 data/public/<slug>/prices.json
-  { updatedAt, hours: [unixHour], divineRate: [number|null],
+  { updatedAt, lowConfidenceBelowEx, hours: [unixHour], divineRate: [number|null],
     currencies: [{ id, priceEx: [number|null], lowEx: [...], highEx: [...], volumeEx: [...] }] }
 ```
 
 All arrays line up with `hours`.
 
+Cases and their tests: [use cases](../use-cases/03-pricing.md).
+
 ## Done when
 
-- [ ] Tests cover each numbered rule, using small fixtures taken from real responses
-- [ ] Running `price` twice on the same input gives the same output, apart from `updatedAt`
+- [x] Tests cover each numbered rule, using small fixtures taken from real responses
+- [x] Running `price` twice on the same input gives the same output, apart from `updatedAt`
 - [ ] Three currencies checked by hand against the in-game exchange or poe.ninja, differences noted

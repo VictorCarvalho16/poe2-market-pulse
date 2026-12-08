@@ -1,9 +1,10 @@
 // Where raw hours live. FileStorage for local runs; an S3 adapter
 // with the same interface comes with the infra step.
 
-import { access, mkdir, writeFile, rename } from "node:fs/promises";
+import { access, mkdir, readdir, readFile, writeFile, rename } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
+import type { ExchangeResponse } from "../shared/market.ts";
 
 export interface Storage {
   /** Saves the raw response body for an hour. Must be idempotent (same hour = overwrite). */
@@ -39,6 +40,30 @@ export class FileStorage implements Storage {
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code === "ENOENT") return false;
       throw err;
+    }
+  }
+
+  /** Ids of the stored hours, oldest first. */
+  async listRawHours(): Promise<number[]> {
+    let files: string[];
+    try {
+      files = await readdir(join(this.root, "raw"), { recursive: true });
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
+      throw err;
+    }
+    return files
+      .flatMap((file) => /(\d+)\.json\.gz$/.exec(file)?.[1] ?? [])
+      .map(Number)
+      .sort((a, b) => a - b);
+  }
+
+  async readRawHour(id: number): Promise<ExchangeResponse> {
+    const path = join(this.root, rawHourKey(id));
+    try {
+      return JSON.parse(gunzipSync(await readFile(path)).toString()) as ExchangeResponse;
+    } catch (err) {
+      throw new Error(`cannot read ${path} (delete it and run \`sync\` again): ${(err as Error).message}`);
     }
   }
 

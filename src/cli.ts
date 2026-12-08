@@ -5,6 +5,7 @@ import { fetchHour } from "./collect/api.ts";
 import { summariseHour } from "./collect/inspect.ts";
 import { FileStorage } from "./collect/storage.ts";
 import { exitCodeFor, sync } from "./collect/sync.ts";
+import { buildPrices, NoDataError } from "./pricing/build.ts";
 import { HOUR_SECONDS, toHourId } from "./shared/time.ts";
 
 const HELP = `usage: node src/cli.ts <command> [options]
@@ -13,6 +14,10 @@ commands:
   sync [--data dir] [--days N]
       Download the hours of the last N days (default 14) that are not stored yet.
       example: node src/cli.ts sync --days 2
+
+  price [--data dir]
+      Rebuild the prices in <data>/public from the stored hours.
+      example: node src/cli.ts price
 
   inspect [unixHour]
       Print a summary of one hour without storing it (default: 2 hours ago).
@@ -49,6 +54,12 @@ async function runSync(args: string[]): Promise<void> {
   process.exitCode = exitCodeFor(summary);
 }
 
+async function runPrice(args: string[]): Promise<void> {
+  const { values } = parseArgs({ args, options: { data: { type: "string", default: "./data" } } });
+  const summary = await buildPrices({ dataDir: values.data });
+  console.log(`done: ${summary.leagues} leagues, ${summary.hours} hours, written to ${values.data}/public`);
+}
+
 async function runInspect(args: string[]): Promise<void> {
   const { positionals } = parseArgs({ args, allowPositionals: true, options: {} });
   if (positionals.length > 1) throw new UsageError("inspect takes at most one hour");
@@ -69,7 +80,7 @@ async function runInspect(args: string[]): Promise<void> {
   for (const t of summary.topByVolume) console.log(`  ${t.volume}\t${t.marketId}`);
 }
 
-const commands: Record<string, (args: string[]) => Promise<void>> = { sync: runSync, inspect: runInspect };
+const commands: Record<string, (args: string[]) => Promise<void>> = { sync: runSync, price: runPrice, inspect: runInspect };
 const [name, ...args] = process.argv.slice(2);
 
 if (name === "--help" || name === "-h" || args.includes("--help") || args.includes("-h")) {
@@ -81,8 +92,14 @@ if (name === "--help" || name === "-h" || args.includes("--help") || args.includ
     await command(args);
   } catch (err) {
     const badArgs = err instanceof UsageError || (err as NodeJS.ErrnoException).code?.startsWith("ERR_PARSE_ARGS");
-    if (!badArgs) throw err;
-    console.error(`error: ${(err as Error).message}\n\n${HELP}`);
-    process.exitCode = 2;
+    if (badArgs) {
+      console.error(`error: ${(err as Error).message}\n\n${HELP}`);
+      process.exitCode = 2;
+    } else if (err instanceof NoDataError) {
+      console.error(`error: ${err.message}`);
+      process.exitCode = 1;
+    } else {
+      throw err;
+    }
   }
 }
