@@ -6,6 +6,8 @@ import { CHANGE_TOLERANCE_HOURS, DISAGREE_RATIO, PRICE_HOURS, PRICE_WINDOW_HOURS
 import { EXALTED_UNIT, ratesFor, slugFor } from "./units.ts";
 
 const HOUR = 3600;
+/** The row trend covers 7 days, like the chart's 7d range. */
+const TREND_HOURS = 168;
 
 /** The display currency, named by its slug, e.g. "divine-orb". */
 export type Unit = string;
@@ -28,6 +30,8 @@ export type Row = {
   hoursUsed: number;
   /** Hours between the latest price and the newest hour of the league. */
   ageHours: number | null;
+  /** The last 7 days of hourly prices in the display currency, empty where nothing traded. */
+  trend: (number | null)[];
 };
 
 export type SortKey = "name" | "price" | "change" | "low" | "volume";
@@ -74,6 +78,9 @@ export function toRows(prices: LeaguePrices, unit: Unit): Row[] {
       reasons: c.id === EXALTED || latest === undefined ? [] : reasonsFor(used.map((i) => c.priceEx[i]!), used.map((i) => c.volumeEx[i] ?? 0), divineEx, prices.lowConfidenceBelowDiv),
       hoursUsed: used.length,
       ageHours: latest === undefined ? null : (hours[newest] - hours[latest]) / HOUR,
+      // The series hold every hour, traded or not (pricing fills the gaps), so 168 entries
+      // are exactly 7 days, ending where the chart's 7d range ends.
+      trend: values.slice(-TREND_HOURS),
     };
   });
 }

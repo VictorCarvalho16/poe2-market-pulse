@@ -168,7 +168,7 @@ test("UC-06.6 age is counted from the newest hour behind the price", () => {
 });
 
 const row = (name: string, category: string, price: number | null): Row => ({
-  id: name, slug: name, name, category, price, change: null, low: null, high: null, volume: null, reasons: [], hoursUsed: 3, ageHours: 0,
+  id: name, slug: name, name, category, price, change: null, low: null, high: null, volume: null, reasons: [], hoursUsed: 3, ageHours: 0, trend: [],
 });
 const list = [row("Divine Orb", "Core", 200), row("Vaal Orb", "Corruption", null), row("Chaos Orb", "Core", 30)];
 

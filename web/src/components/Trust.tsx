@@ -18,13 +18,15 @@ export function Trust({ row }: { row: Row }) {
   );
 }
 
-function reasonText(reason: Reason, hoursUsed: number): string {
+/** `hoursUsed` makes "few hours" precise when one price is meant. */
+export function reasonText(reason: Reason, hoursUsed?: number): string {
   switch (reason) {
     case "thin":
       return "little traded";
     case "no-divine":
       return "no Divine price to judge volume";
     case "few-hours":
+      if (hoursUsed === undefined) return "few hours";
       return hoursUsed === 1 ? "only 1 hour" : `only ${hoursUsed} hours`;
     case "disagree":
       return "hours disagree";

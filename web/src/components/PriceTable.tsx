@@ -1,5 +1,6 @@
 import { formatChange, formatNumber } from "../domain/format.ts";
 import type { Row, SortDirection, SortKey } from "../domain/rows.ts";
+import { trendPath } from "../domain/trend.ts";
 import { changeClass } from "./Detail.tsx";
 import { HowPricesLink } from "./HowPrices.tsx";
 import { Trust } from "./Trust.tsx";
@@ -12,6 +13,8 @@ type Props = {
   sort: Sort;
   onSort: (key: SortKey) => void;
   onSelect: (slug: string) => void;
+  favourites: Set<string>;
+  onFavourite: (slug: string) => void;
 };
 
 const COLUMNS: { key: SortKey; title: string; className?: string; tip?: string }[] = [
@@ -22,7 +25,9 @@ const COLUMNS: { key: SortKey; title: string; className?: string; tip?: string }
   { key: "volume", title: "24h volume", className: "wide" },
 ];
 
-export function PriceTable({ rows, selected, sort, onSort, onSelect }: Props) {
+const TREND = { width: 80, height: 20 };
+
+export function PriceTable({ rows, selected, sort, onSort, onSelect, favourites, onFavourite }: Props) {
   return (
     <table>
       <thead>
@@ -43,12 +48,27 @@ export function PriceTable({ rows, selected, sort, onSort, onSelect }: Props) {
               </th>
             );
           })}
+          <th className="wide">
+            <span className="column-title">7 days</span>
+          </th>
         </tr>
       </thead>
       <tbody>
         {rows.map((row) => (
           <tr key={row.id} className={row.slug === selected ? "selected" : undefined} onClick={() => onSelect(row.slug)}>
             <th scope="row">
+              <button
+                className="star"
+                aria-pressed={favourites.has(row.slug)}
+                aria-label={`Favourite: ${row.name}`}
+                title={favourites.has(row.slug) ? "Unpin" : "Pin to the top"}
+                onClick={(e) => {
+                  e.stopPropagation(); // pinning is not selecting
+                  onFavourite(row.slug);
+                }}
+              >
+                {favourites.has(row.slug) ? "★" : "☆"}
+              </button>
               <button aria-pressed={row.slug === selected}>{row.name}</button>
               <Trust row={row} />
             </th>
@@ -58,6 +78,11 @@ export function PriceTable({ rows, selected, sort, onSort, onSelect }: Props) {
               {formatNumber(row.low)} – {formatNumber(row.high)}
             </td>
             <td className="wide">{formatNumber(row.volume)}</td>
+            <td className="wide trend">
+              <svg width={TREND.width} height={TREND.height} viewBox={`-1 -1 ${TREND.width + 2} ${TREND.height + 2}`} aria-hidden>
+                <path d={trendPath(row.trend, TREND.width, TREND.height)} />
+              </svg>
+            </td>
           </tr>
         ))}
       </tbody>

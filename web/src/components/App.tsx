@@ -5,6 +5,8 @@ import { useLoad } from "../data/use-load.ts";
 import { filterRows, sortRows, toRows, type SortKey } from "../domain/rows.ts";
 import { EXALTED_UNIT, pickUnit, unitOptions } from "../domain/units.ts";
 import { delayedHours, isInactive, parseView, toSearch, type ViewState } from "../domain/view.ts";
+import { loadFavourites, pinFirst, saveFavourites, type KeyValueStore } from "../domain/favourites.ts";
+import { Converter } from "./Converter.tsx";
 import { Detail } from "./Detail.tsx";
 import { HowPrices } from "./HowPrices.tsx";
 import { PriceTable, type Sort } from "./PriceTable.tsx";
@@ -12,6 +14,15 @@ import { Failure, Loading } from "./Status.tsx";
 import { useNarrow } from "./use-narrow.ts";
 
 const get = (url: string) => fetch(url, { cache: "no-cache" });
+
+/** Reading `localStorage` itself throws when site data is blocked. */
+function browserStore(): KeyValueStore | null {
+  try {
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
 
 export function App() {
   const [attempt, setAttempt] = useState(0);
@@ -39,6 +50,13 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState<Sort>(null); // null keeps the catalog order
+  const [favourites, setFavourites] = useState(() => loadFavourites(browserStore()));
+  const toggleFavourite = (slug: string) => {
+    const next = new Set(favourites);
+    if (!next.delete(slug)) next.add(slug);
+    setFavourites(next);
+    saveFavourites(browserStore(), next);
+  };
 
   const narrow = useNarrow();
   const [attempt, setAttempt] = useState(0);
@@ -51,7 +69,7 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
   const rows = useMemo(() => (data ? toRows(data, unit) : []), [data, unit]);
 
   const filtered = filterRows(rows, { query, category });
-  const shown = sort ? sortRows(filtered, sort.key, sort.direction) : filtered;
+  const shown = pinFirst(sort ? sortRows(filtered, sort.key, sort.direction) : filtered, favourites);
   const selected = rows.find((r) => r.slug === view.item) ?? rows[0];
   const newest = data?.hours.at(-1);
   const league = leagues.find((l) => l.slug === view.league)!;
@@ -67,6 +85,7 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
   );
   const listing = data && selected && (
     <section key="list" aria-label="Prices">
+      <Converter key={view.league} prices={data} />
       <div className="controls">
         <label>
           Search
@@ -88,6 +107,8 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
           selected={selected.slug}
           sort={sort}
           onSort={onSort}
+          favourites={favourites}
+          onFavourite={toggleFavourite}
           onSelect={(item) => {
             change({ item });
             document.querySelector(".detail")?.scrollIntoView({ block: "nearest" });

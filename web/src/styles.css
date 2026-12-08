@@ -52,8 +52,9 @@ tbody th { font-weight: normal; }
 tbody th button { border: 0; background: none; padding: 0; text-align: left; }
 tbody tr { cursor: pointer; }
 tbody tr:hover, tbody tr.selected { background: var(--panel); }
-tr.selected th button { color: var(--accent); font-weight: 600; }
+tr.selected th button:not(.star) { color: var(--accent); font-weight: 600; }
 
+td.change { white-space: nowrap; }
 .up { color: var(--up); }
 .down { color: var(--down); }
 .badge { display: inline-block; margin-left: 6px; font-size: 0.72rem; color: var(--accent); }
@@ -75,6 +76,17 @@ a.badge { text-decoration: underline dotted; }
   text-align: left;
   white-space: normal;
 }
+.converter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 12px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.converter label { display: flex; align-items: center; gap: 6px; }
+.converter input { width: 6rem; }
+.converter select { min-width: 0; max-width: 100%; }
+.converter output { flex-basis: 100%; }
+.converter output strong { font-size: 1.2rem; }
+.star { border: 0; background: none; padding: 0 6px 0 0; color: var(--muted); }
+.star[aria-pressed="true"] { color: var(--accent); }
+.column-title { color: var(--muted); font-size: 0.85rem; font-weight: normal; }
+.trend svg { display: block; margin-left: auto; }
+.trend path { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .how { margin-block: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
 .how summary { cursor: pointer; font-weight: 600; }
 .how li { margin-block: 6px; line-height: 1.4; }

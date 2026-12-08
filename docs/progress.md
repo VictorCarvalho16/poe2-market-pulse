@@ -11,7 +11,7 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 | 05 | [Web](specs/05-web.md) | done, awaiting review | 2026-12-08 |
 | 06 | [Launch readiness](specs/06-launch-readiness.md) | implemented, awaiting in-game check | |
 | 07 | [AWS](specs/07-aws.md) | deferred | |
-| 08 | [After launch](specs/08-after-launch.md) | not started | |
+| 08 | [After launch](specs/08-after-launch.md) | done, awaiting review | 2026-12-08 |
 | CI | [Checks on GitHub Actions](specs/ci.md) | specified | |
 
 ## Waiting on the author
@@ -87,6 +87,18 @@ Asked by the author after 06: compare against any currency, not only Exalted, Di
 - [x] Red: 24 tests failing (the unit became a currency slug, so older tests failed until it was recognised), then green: 98 tests, typecheck and build pass
 - [x] `?unit=gold` used to be rejected by the URL parser; the parser can't know a league's currencies, so that case moved to `pickUnit` (UC-05.11) and the URL test now uses a value that isn't a slug
 - [x] Headless Chrome at 375 px: 40 options in Standard, the usual four first; Regal Orb follows through the table, chart and URL; `?unit=div` still opens Divine; no sideways scroll
+
+### 08 · After launch (2026-12-08)
+
+Done before 07 at the author's request: it only touches the page.
+
+- [x] Decisions: converter above the table on headline prices; 7-day trend per row, hidden on phones; one set of favourites for every league, in `localStorage`
+- [x] Red: 8 tests failing for missing behaviour (UC-08.3, "no result", passed against the stub by construction)
+- [x] Green: 107 tests pass, typecheck and build pass
+- [x] Headless Chrome at 375 px: no sideways scroll; 40 Chaos = 6.17 Divine and swapped 40 Divine = 259 Chaos (Standard: 277 and 1,795 Exalted); an empty amount says so; the trend column is hidden
+- [x] Pinning moves the row to the top without selecting it, and survives a reload and a league change; the keyboard reaches the amount, both selects, the swap button and every star
+- [x] Wide screen: trend lines in each row
+- [x] Code review: an hour traded on its own is drawn as a dot (it drew nothing before; red then green, 108 tests); converter rows built once per league file; the converter no longer defaults to the same currency on both sides; favourites saved outside the state updater; the star's accessible name no longer says "Pin" on a pinned row. Not changed: the trend takes the last 168 entries, which is exactly 7 days because pricing fills every hour
 
 ## Notes for later specs
 
