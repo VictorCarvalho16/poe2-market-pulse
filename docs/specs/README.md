@@ -19,6 +19,10 @@ Done in order. Each one leaves the project working and is reviewed before the ne
 | 07 | [AWS](07-aws.md) | Run it unattended | share a public link |
 | 08 | [After launch](08-after-launch.md) | Converter, row trends, favourites | use it while playing |
 
+Housekeeping, outside the numbered deliveries:
+
+- [CI](ci.md): tests, typecheck and build on GitHub Actions, with a README badge.
+
 Status is tracked in [progress.md](../progress.md).
 
 ## Decisions (2026-12-08)

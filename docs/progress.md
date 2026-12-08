@@ -12,6 +12,7 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 | 06 | [Launch readiness](specs/06-launch-readiness.md) | specified | |
 | 07 | [AWS](specs/07-aws.md) | deferred | |
 | 08 | [After launch](specs/08-after-launch.md) | not started | |
+| CI | [Checks on GitHub Actions](specs/ci.md) | specified | |
 
 ## Waiting on the author
 
