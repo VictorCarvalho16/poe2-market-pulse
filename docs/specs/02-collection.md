@@ -1,0 +1,26 @@
+# 02 · Collection
+
+**Goal:** one command leaves the last 14 days of raw hours on disk, however long it has been since the previous run.
+
+## Current gap
+
+`ingest` only moves forward from the cursor, and `--hours-ago` applies on the first run only. There is no way to fill earlier hours.
+
+## Behaviour
+
+- `cli.ts sync [--days 14]` downloads every ended hour in the window that is not stored yet.
+- Hours already on disk are not requested again.
+- It stops cleanly at the newest published hour.
+- Interrupting and rerunning loses at most the hour in flight.
+- Progress is readable: `120/336 hours, 2026-11-29 14:00 UTC`.
+- It ends with a summary: downloaded, already present, failed.
+- Existing rate limit, retry and "don't ask for an unfinished hour" rules stay.
+
+`sync` replaces `ingest`. The list of stored files says what is missing, so the cursor goes away.
+
+## Done when
+
+- [ ] A first run fills 14 days (336 hours at most)
+- [ ] An immediate second run makes no request for stored hours
+- [ ] A gap in the middle of the window is filled
+- [ ] Tests cover the three cases above with the fake API
