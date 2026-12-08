@@ -2,10 +2,10 @@
 
 import type { Market } from "../shared/market.ts";
 import { LOW_CONFIDENCE_BELOW_EX, priceHour } from "./hour.ts";
-import type { LeaguePrices } from "./types.ts";
+import type { CurrencySeries, LeaguePrices } from "./types.ts";
 
 /** `marketsByHour` has this league's markets; an hour that is absent stays empty. */
-export function buildSeries(hours: number[], marketsByHour: Map<number, Market[]>, updatedAt: string): LeaguePrices {
+export function buildSeries(hours: number[], marketsByHour: Map<number, Market[]>, updatedAt: string): LeaguePrices<CurrencySeries> {
   const priced = hours.map((id) => {
     const markets = marketsByHour.get(id);
     return markets ? priceHour(markets) : null;

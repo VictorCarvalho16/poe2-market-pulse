@@ -16,12 +16,14 @@ export type CurrencySeries = {
   volumeEx: (number | null)[];
 };
 
-export type LeaguePrices = {
+export type PublishedSeries = CurrencySeries & { name: string; category: string };
+
+export type LeaguePrices<Series extends CurrencySeries = PublishedSeries> = {
   updatedAt: string;
   lowConfidenceBelowEx: number;
   hours: number[];
   divineRate: (number | null)[];
-  currencies: CurrencySeries[];
+  currencies: Series[];
 };
 
 export type LeagueEntry = { slug: string; name: string; markets: number };

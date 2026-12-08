@@ -7,7 +7,7 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 | 01 | [Foundation](specs/01-foundation.md) | done | 2026-12-08 |
 | 02 | [Collection](specs/02-collection.md) | done | 2026-12-08 |
 | 03 | [Pricing](specs/03-pricing.md) | implemented, awaiting price check | |
-| 04 | [Catalog](specs/04-catalog.md) | todo | |
+| 04 | [Catalog](specs/04-catalog.md) | implemented, awaiting name review | |
 | 05 | [Web](specs/05-web.md) | todo | |
 | 06 | [AWS](specs/06-aws.md) | deferred | |
 
@@ -15,7 +15,7 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 
 - 02: decide whether `sync` should give up after several failures in a row (offline, it retries every missing hour before ending).
 - 03: check three prices against the game or poe.ninja.
-- 04: review the currency names in game.
+- 04: review the 40 names and categories in [currencies.json](../src/catalog/currencies.json) in game.
 
 ## Log
 
@@ -46,9 +46,17 @@ Also done: `fetch-hour.ts` became `cli.ts inspect`, which refuses hours that hav
 - [x] Standard Divine at 2026-12-08 13:00 UTC matches the raw market by hand: 314057 / 175 = 1794.6
 - [ ] Author checks three prices against the game or poe.ninja
 
+### 04 · Catalog (2026-12-08)
+
+- [x] Red: 6 tests failing for missing behaviour
+- [x] Green: 54 tests pass
+- [x] Real data: 40 of 40 published in the busy leagues, 15 and 18 in the thin hardcore ones; a league file is about 0.5 MB
+- [ ] Author reviews names and categories
+
+Left out of the first version although heavily traded: catalysts, omens, gems, alloys and keys.
+
 ## Notes for later specs
 
 - The 100 Exalted threshold looks low for thin leagues: HC Forbidden Rites shows Divine between 19 and 2000.
 - Standard prices jumped after 2026-12-07 22:00 UTC (Divine from about 250 to 1800 Exalted), when the challenge leagues stopped trading.
-- `prices.json` reaches 9 MB with every item; spec 04 limits it to the catalog.
 - 2026-12-08 11:00 UTC had only Standard, Hardcore and one private league, so the default league will not always be a challenge league.

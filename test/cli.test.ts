@@ -13,6 +13,7 @@ test("UC-02.11 --help lists every command", () => {
   assert.equal(res.status, 0);
   assert.match(res.stdout, /sync \[--data dir\] \[--days N\]/);
   assert.match(res.stdout, /inspect/);
+  assert.match(res.stdout, /catalog missing/);
   assert.match(res.stdout, /price \[--data dir\]/);
 });
 
@@ -44,4 +45,12 @@ test("UC-03.12 price without data explains what to do, with no stack trace", () 
   assert.equal(res.status, 1);
   assert.match(res.stderr, /run `sync` first/);
   assert.doesNotMatch(res.stderr, /\n\s+at /);
+});
+
+test("UC-04.4 catalog accepts only `missing`", () => {
+  for (const args of [["catalog"], ["catalog", "nope"]]) {
+    const res = run(...args);
+    assert.equal(res.status, 2);
+    assert.match(res.stderr, /usage of catalog: catalog missing/);
+  }
 });

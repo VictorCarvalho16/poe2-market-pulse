@@ -16,7 +16,7 @@ It's a portfolio piece, not a competitor to poe.ninja.
 
 ## Status
 
-Collection and pricing work; the currency catalog and the web page are next. See [progress](docs/progress.md) and the [specs](docs/specs/README.md).
+Collection, pricing and a catalog of 40 currencies work; the web page is next. See [progress](docs/progress.md) and the [specs](docs/specs/README.md).
 
 ## Run
 
@@ -30,6 +30,7 @@ node src/cli.ts --help                           # every command
 node src/cli.ts sync                             # last 14 days into ./data, only what is missing
 node src/cli.ts sync --days 2                    # a smaller window
 node src/cli.ts price                            # prices from the stored hours into ./data/public
+node src/cli.ts catalog missing                  # traded currencies the catalog lacks
 node src/cli.ts inspect                          # summary of the hour that started 2 hours ago
 node src/cli.ts inspect 1795773600               # a specific hour (unix seconds)
 ```
@@ -42,6 +43,7 @@ How work is done here (goals, red, green, refactor): [CLAUDE.md](CLAUDE.md).
 src/cli.ts     arguments in, one module called
 src/collect/   API client, sync, storage
 src/pricing/   price rules, league order, published JSON
+src/catalog/   names and categories of published currencies
 src/shared/    market types, hour arithmetic
 test/          mirrors src/
 ```

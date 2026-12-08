@@ -14,8 +14,12 @@
 
 Internal ids do not match item names (`CurrencyModValues` is the Divine Orb), so names are never generated from the path. The first list is drafted by the assistant and **reviewed by the author in game** before it is merged.
 
+The draft names were checked against the community item data at repoe-fork.github.io/poe2 (not an official source, and not used at run time).
+
+Cases and their tests: [use cases](../use-cases/04-catalog.md).
+
 ## Done when
 
 - [ ] Every entry is reviewed by the author
-- [ ] No metadata path is visible in the output
-- [ ] A test fails on duplicate ids or empty names
+- [x] Every published item has a readable name
+- [x] A test fails on duplicate ids or empty names

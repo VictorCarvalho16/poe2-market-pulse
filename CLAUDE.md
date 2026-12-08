@@ -15,7 +15,7 @@ A bug fix starts the same way: a failing test that reproduces it.
 
 - `npm test` and `npm run typecheck` must pass before a delivery is done.
 - Tests never call the real API; use a fake `fetch`.
-- Data flows `collect -> pricing -> web`. A module never imports from a later one.
+- Data flows `collect -> pricing -> web`. A module never imports from a later one. `catalog` is a lookup used by `pricing`.
 - Respect the [ground rules](README.md#ground-rules) for GGG's API.
 - Specs, code and UI are in English.
 - Status is tracked only in `docs/progress.md`.

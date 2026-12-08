@@ -5,7 +5,9 @@ import { fetchHour } from "./collect/api.ts";
 import { summariseHour } from "./collect/inspect.ts";
 import { FileStorage } from "./collect/storage.ts";
 import { exitCodeFor, sync } from "./collect/sync.ts";
-import { buildPrices, NoDataError } from "./pricing/build.ts";
+import { buildPrices } from "./pricing/build.ts";
+import { findMissing } from "./pricing/missing.ts";
+import { NoDataError } from "./pricing/window.ts";
 import { HOUR_SECONDS, toHourId } from "./shared/time.ts";
 
 const HELP = `usage: node src/cli.ts <command> [options]
@@ -18,6 +20,10 @@ commands:
   price [--data dir]
       Rebuild the prices in <data>/public from the stored hours.
       example: node src/cli.ts price
+
+  catalog missing [--data dir]
+      List traded currencies that src/catalog/currencies.json lacks.
+      example: node src/cli.ts catalog missing
 
   inspect [unixHour]
       Print a summary of one hour without storing it (default: 2 hours ago).
@@ -60,6 +66,19 @@ async function runPrice(args: string[]): Promise<void> {
   console.log(`done: ${summary.leagues} leagues, ${summary.hours} hours, written to ${values.data}/public`);
 }
 
+async function runCatalog(args: string[]): Promise<void> {
+  const { values, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: { data: { type: "string", default: "./data" } },
+  });
+  if (positionals.join(" ") !== "missing") throw new UsageError("usage of catalog: catalog missing");
+
+  const missing = await findMissing({ dataDir: values.data });
+  console.log(missing.length ? "traded value (Exalted)  id" : "no traded currency is missing");
+  for (const { id, volumeEx } of missing) console.log(`${Math.round(volumeEx).toString().padStart(22)}  ${id}`);
+}
+
 async function runInspect(args: string[]): Promise<void> {
   const { positionals } = parseArgs({ args, allowPositionals: true, options: {} });
   if (positionals.length > 1) throw new UsageError("inspect takes at most one hour");
@@ -80,7 +99,7 @@ async function runInspect(args: string[]): Promise<void> {
   for (const t of summary.topByVolume) console.log(`  ${t.volume}\t${t.marketId}`);
 }
 
-const commands: Record<string, (args: string[]) => Promise<void>> = { sync: runSync, price: runPrice, inspect: runInspect };
+const commands: Record<string, (args: string[]) => Promise<void>> = { sync: runSync, price: runPrice, catalog: runCatalog, inspect: runInspect };
 const [name, ...args] = process.argv.slice(2);
 
 if (name === "--help" || name === "-h" || args.includes("--help") || args.includes("-h")) {
