@@ -4,11 +4,16 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.6"
+    "node": ">=22.18"
   },
   "scripts": {
-    "fetch-hour": "node src/fetch-hour.ts",
     "ingest": "node src/cli.ts ingest",
-    "test": "node --test test/"
+    "inspect": "node src/cli.ts inspect",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^7.0.2"
   }
 }

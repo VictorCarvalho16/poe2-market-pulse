@@ -5,9 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 
-import { fetchHour, rateLimitDelayMs, toHourId, type FetchLike } from "../src/api.ts";
-import { ingest } from "../src/ingest.ts";
-import { FileStorage, rawHourKey, type Storage } from "../src/storage.ts";
+import { fetchHour, rateLimitDelayMs, type FetchLike } from "../../src/collect/api.ts";
+import { ingest } from "../../src/collect/ingest.ts";
+import { FileStorage, rawHourKey, type Storage } from "../../src/collect/storage.ts";
+import { toHourId } from "../../src/shared/time.ts";
 
 const H = 3600;
 const T0 = 1795773600; // 2026-11-27T10:00:00Z

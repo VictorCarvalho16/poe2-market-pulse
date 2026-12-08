@@ -2,6 +2,7 @@
 // published hour (or hits maxHours). Safe to rerun: the cursor only moves after the
 // raw hour is stored, so a crash at worst refetches one hour.
 
+import { HOUR_SECONDS } from "../shared/time.ts";
 import { fetchHour, realSleep, type ClientOptions, type Sleep } from "./api.ts";
 import type { Storage } from "./storage.ts";
 
@@ -43,7 +44,7 @@ export async function ingest(opts: IngestOptions): Promise<IngestSummary> {
   while (fetched < maxHours) {
     // An hour is published some time after it ends (11:00 was there at 12:48; 12:00 was not).
     // Don't ask for an hour that hasn't ended: the CDN answers 404 with a 1-year cache header.
-    if (cursor + 3600 > now() / 1000) {
+    if (cursor + HOUR_SECONDS > now() / 1000) {
       log(`hour ${cursor} has not ended yet, caught up`);
       return { fetched, markets, from, cursor, caughtUp: true };
     }

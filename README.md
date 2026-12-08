@@ -16,25 +16,30 @@ It's a portfolio piece, not a competitor to poe.ninja.
 
 ## Status
 
-- [x] `src/fetch-hour.ts`: fetches one hour and prints markets per league plus the top 5 pairs by volume
-- [x] Ingest: follows `next_change_id` from a stored cursor, honours `Retry-After` and the `X-Rate-Limit-*` headers, retries 5xx with backoff, never retries other 4xx. Raw hours stored gzipped as `raw/YYYY/MM/DD/<hour>.json.gz` (~80 KB per hour). Safe to rerun: the cursor moves only after the hour is stored.
-- [ ] Store: raw hour as gzipped JSON in S3, plus an aggregated table (league, pair, hour, low/high ratio, volume)
-- [ ] Price: convert pairs into a price in one base currency (Exalted or Divine) per league per hour
-- [ ] Backfill: walk history from league start, slowly, within the rate limits
-- [ ] UI: a React page with a chart and table for the main currencies of the current league
-- [ ] Infra: Terraform, a scheduled Lambda, measured monthly cost recorded here
-- [ ] Write-up: architecture, cost, and what I'd do differently
+Hourly collection works; prices and the web page are next. See [progress](docs/progress.md) and the [specs](docs/specs/README.md).
 
 ## Run
 
-Requires Node.js 22.6+ (native TypeScript type stripping). No dependencies yet.
+Requires Node.js 22.18+ (runs TypeScript directly). No runtime dependencies.
 
 ```bash
+npm install                                      # type checking only
 npm test                                         # unit tests (node:test, fake API)
-node src/cli.ts ingest --hours-ago 24 --max 24   # first run: backfill the last 24h into ./data
+npm run typecheck
+node src/cli.ts --help                           # every command
+node src/cli.ts ingest --hours-ago 24 --max 24   # first run: last 24h into ./data
 node src/cli.ts ingest                           # later runs: resume from data/state/cursor.json
-node src/fetch-hour.ts            # hour that ended 2 hours ago
-node src/fetch-hour.ts 1795773600 # a specific hour (unix seconds, truncated to the hour)
+node src/cli.ts inspect                          # summary of the hour that started 2 hours ago
+node src/cli.ts inspect 1795773600               # a specific hour (unix seconds)
+```
+
+## Layout
+
+```
+src/cli.ts     arguments in, one module called
+src/collect/   API client, ingestion, storage
+src/shared/    market types, hour arithmetic
+test/          mirrors src/
 ```
 
 ## Planned architecture

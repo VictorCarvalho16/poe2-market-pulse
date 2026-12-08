@@ -1,22 +1,11 @@
 // Client for the public PoE2 currency exchange history endpoint.
 // Docs: https://www.pathofexile.com/developer/docs/reference (Currency Exchange)
 
+import type { ExchangeResponse } from "../shared/market.ts";
+
 export const BASE_URL = "https://web.poecdn.com/api/currency-exchange/poe2";
 export const USER_AGENT =
   "OAuth poe2-market-pulse/0.2.0 (contact: https://github.com/VictorCarvalho16/poe2-market-pulse)";
-
-export type Market = {
-  league: string;
-  market_id: string;
-  market_pair: [string, string];
-  volume_traded: Record<string, number>;
-  lowest_stock: Record<string, number>;
-  highest_stock: Record<string, number>;
-  lowest_ratio: Record<string, number>;
-  highest_ratio: Record<string, number>;
-};
-
-export type ExchangeResponse = { next_change_id: number; markets: Market[] };
 
 export type HourResult =
   | { kind: "ok"; id: number; nextId: number; body: string; data: ExchangeResponse }
@@ -33,11 +22,6 @@ export type ClientOptions = {
   maxRetries?: number;
   log?: (msg: string) => void;
 };
-
-/** Truncates a unix time (seconds) to the start of its hour. */
-export function toHourId(unixSeconds: number): number {
-  return Math.floor(unixSeconds / 3600) * 3600;
-}
 
 /**
  * How long to wait before the next request, from GGG's rate-limit headers.
