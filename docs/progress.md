@@ -6,19 +6,22 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 |---|----------|--------|----------|
 | 01 | [Foundation](specs/01-foundation.md) | done | 2026-12-08 |
 | 02 | [Collection](specs/02-collection.md) | done | 2026-12-08 |
-| 03 | [Pricing](specs/03-pricing.md) | implemented, awaiting price check | |
-| 04 | [Catalog](specs/04-catalog.md) | implemented, awaiting name review | |
-| 05 | [Web](specs/05-web.md) | done, awaiting review | 2026-12-08 |
+| 03 | [Pricing](specs/03-pricing.md) | implemented, awaiting in-game check | |
+| 04 | [Catalog](specs/04-catalog.md) | implemented, awaiting in-game check | |
+| 05 | [Web](specs/05-web.md) | done, awaiting author's try on screen and phone | 2026-12-08 |
 | 06 | [Launch readiness](specs/06-launch-readiness.md) | implemented, awaiting in-game check | |
-| 07 | [AWS](specs/07-aws.md) | deferred | |
-| 08 | [After launch](specs/08-after-launch.md) | done, awaiting review | 2026-12-08 |
-| CI | [Checks on GitHub Actions](specs/ci.md) | specified | |
+| 07 | [AWS](specs/07-aws.md) | deferred, next after CI | |
+| 08 | [After launch](specs/08-after-launch.md) | done, awaiting author's review | 2026-12-08 |
+| CI | [Checks on GitHub Actions](specs/ci.md) | specified, ready to start (the work it checks is on `main`) | |
+
+Everything above, except 07 and CI, is merged into `main` and pushed (2026-12-08).
 
 ## Waiting on the author
 
 - 02: decide whether `sync` should give up after several failures in a row (offline, it retries every missing hour before ending).
-- 03: check three prices against the game or poe.ninja.
-- 04: review the 40 names and categories in [currencies.json](../src/catalog/currencies.json) in game.
+- 03, 04, 06: one in-game check on Standard: three prices against the game or poe.ninja, and the 40 names and categories in [currencies.json](../src/catalog/currencies.json). It closes all three.
+- 05: try the page on your own screen and phone.
+- 08: try the converter, row trends and favourites while playing.
 
 ## Log
 
@@ -104,8 +107,7 @@ Done before 07 at the author's request: it only touches the page.
 
 - `disagree` flags 11 of 40 currencies in Standard on 2026-12-08 (Regal, Greater Exalted, the Vaal infusers…). If that proves noisy, `DISAGREE_RATIO` in `web/src/domain/rules.ts` is the knob.
 - "No trades since" shows the end of the league's last traded hour, like "Data up to".
-
-- The 24h range is set by the most extreme trades (Divine 120 to 5000 in Standard) and may mislead more than it informs.
-- The 100 Exalted threshold looks low for thin leagues: HC Forbidden Rites shows Divine between 19 and 2000.
+- ~~The 24h range is set by the most extreme trades (Divine 120 to 5000 in Standard) and may mislead more than it informs.~~ Resolved by 06: range of hourly prices.
+- ~~The 100 Exalted threshold looks low for thin leagues: HC Forbidden Rites shows Divine between 19 and 2000.~~ Resolved by 06: 1 Divine.
 - Standard prices jumped after 2026-12-07 22:00 UTC (Divine from about 250 to 1800 Exalted), when the challenge leagues stopped trading.
 - 2026-12-08 11:00 UTC had only Standard, Hardcore and one private league, so the default league will not always be a challenge league.
