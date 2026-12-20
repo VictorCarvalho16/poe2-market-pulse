@@ -18,6 +18,8 @@ Done in order. Each one leaves the project working and is reviewed before the ne
 | 06 | [Launch readiness](06-launch-readiness.md) | Trustworthy numbers, visitor messages | show the page to strangers |
 | 07 | [AWS](07-aws.md) | Run it unattended | share a public link |
 | 08 | [After launch](08-after-launch.md) | Converter, row trends, favourites | use it while playing |
+| 09 | [Plays](09-plays.md) | Spreads, balances, bases | know where to place orders and which bases to keep |
+| 10 | [Drops](10-drops.md) | Drops worth picking up, filter block | pick up what sells today |
 
 Housekeeping, outside the numbered deliveries:
 
@@ -49,3 +51,5 @@ Status is tracked in [progress.md](../progress.md).
 ## Out of scope for the first version
 
 Stash value tracking, price alerts, trading advice, items outside the catalog, accounts.
+
+Trading advice and items outside the catalog were brought in by [spec 09](09-plays.md) at the author's request (2026-12-19).

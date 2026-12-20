@@ -1,6 +1,6 @@
 // Reads the JSON written by `price`.
 
-import type { LeagueEntry, LeaguePrices } from "../../../src/pricing/types.ts";
+import type { ItemsFile, LeagueEntry, LeaguePrices, PairsFile, PublishedBase } from "../../../src/pricing/types.ts";
 
 /** The files are not there yet, as opposed to a request that failed. */
 export class MissingData extends Error {}
@@ -22,6 +22,20 @@ export async function loadPrices(get: Get, slug: string): Promise<LeaguePrices> 
   const prices = await readJson<LeaguePrices>(get, `/${slug}/prices.json`);
   if (typeof prices.lowConfidenceBelowDiv !== "number") throw new MissingData(`${slug}/prices.json is out of date`);
   return prices;
+}
+
+/** Written by `price` since spec 09; an older build has no pairs. */
+export function loadPairs(get: Get, slug: string): Promise<PairsFile> {
+  return readJson<PairsFile>(get, `/${slug}/pairs.json`);
+}
+
+/** Written by `price` since spec 10. */
+export function loadItems(get: Get, slug: string): Promise<ItemsFile> {
+  return readJson<ItemsFile>(get, `/${slug}/items.json`);
+}
+
+export function loadBases(get: Get): Promise<PublishedBase[]> {
+  return readJson<PublishedBase[]>(get, "/bases.json");
 }
 
 async function readJson<T>(get: Get, url: string): Promise<T> {

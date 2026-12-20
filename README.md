@@ -6,6 +6,8 @@ Hourly price history for the Path of Exile 2 currency exchange, built to run for
 
 ![Price table and Divine Orb chart](docs/screenshot.png)
 
+A **Plays** tab lists liquid markets with a spread worth working with buy and sell orders, sized to the Chaos, Exalted and Divine you hold, plus **drops worth picking up**: every stackable item on the exchange worth at least a chosen value (1 Exalted by default) that sells 10+ an hour, with a loot filter block for the ones whose in-game name is reviewed (`src/catalog/names.json`), and a hand-written list of item bases (`src/catalog/bases.json`). The hourly data shows past trades, not open orders, so a spread pays only when both orders fill: check the live book in game first.
+
 Values can be shown in any traded currency: Exalted by default, or Divine, Chaos, Mirror, Regal and the rest. Each price is the median of its last 3 traded hours, so one odd hour can't move it, and a doubtful price says why in words. The page explains the rules under "How prices are calculated". A converter turns any amount into another currency, each row shows its last 7 days, and ☆ pins a currency to the top in every league.
 
 ## Why
@@ -33,7 +35,7 @@ npm run price     # build the prices into ./data/public
 npm run dev       # open http://localhost:5173
 ```
 
-To update, run `sync` and `price` again and reload the page. After pulling a change to the price rules, run `price` again: it rebuilds `./data/public` from the stored hours.
+To update, run `npm run refresh` (`sync` then `price`) and reload the page. After pulling a change to the price rules, run `price` again: it rebuilds `./data/public` from the stored hours.
 
 ```bash
 npm test
@@ -41,7 +43,9 @@ npm run typecheck
 npm run build                        # static site in web/dist, with the current prices
 node src/cli.ts --help               # every command
 node src/cli.ts sync --days 2        # a smaller window
+node src/cli.ts refresh --days 2     # sync, then price
 node src/cli.ts catalog missing      # traded currencies the catalog lacks
+node src/cli.ts names todo --min 20  # unreviewed drops worth naming in src/catalog/names.json
 node src/cli.ts inspect              # one hour, without storing it
 ```
 
@@ -52,8 +56,9 @@ How work is done here (goals, red, green, refactor): [CLAUDE.md](CLAUDE.md).
 ```
 src/cli.ts     arguments in, one module called
 src/collect/   API client, sync, storage
-src/pricing/   price rules, league order, published JSON
-src/catalog/   names and categories of published currencies
+src/pricing/   price rules, league order, published JSON (prices, pairs)
+src/refresh.ts sync, then price
+src/catalog/   names and categories of published currencies, derived names, bases.json
 src/shared/    market types, hour arithmetic
 web/           React page: data, domain (pure) and components
 test/          mirrors src/

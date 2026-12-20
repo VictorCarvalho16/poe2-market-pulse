@@ -16,3 +16,30 @@ export const OLD_AFTER_HOURS = 3;
 export const INACTIVE_AFTER_HOURS = 24;
 /** The site is late once its newest hour ended more than this many hours ago. */
 export const DELAYED_AFTER_HOURS = 3;
+
+// Plays (spec 09).
+
+/** A spread is hidden when it is narrower than this, after the gold fee. */
+export const MIN_MARGIN = 0.05;
+/** A market needs at least this much traded per hour, in Divine (median of the play hours). */
+export const MIN_VOLUME_DIV = 5;
+/** Hours a market is judged on, ending at the newest published hour; it must have traded in all of them. */
+export const PLAY_HOURS = 3;
+/**
+ * A typical low under the average divided by this, or a high over it times this, is set by stray
+ * trades or whole-number steps (1 and 3 Chaos around an average of 2). 2 let those through on real data.
+ */
+export const STRAY_RATIO = 1.15;
+/** A market whose hourly average moved more than this over the play hours is left out. */
+export const MAX_DRIFT = 0.1;
+/** An order is sized to at most this share of the market's median hourly volume. */
+export const SIZE_CAP_SHARE = 0.1;
+
+// Drops (spec 10).
+
+/** Default minimum value of a drop worth picking up, in Exalted. */
+export const DEFAULT_MIN_DROP_EX = 1;
+/** A drop must rest on at least this many traded hours. */
+export const MIN_DROP_HOURS = 2;
+/** …and sell at least this many units per traded hour. */
+export const MIN_DROP_UNITS_PER_HOUR = 10;
