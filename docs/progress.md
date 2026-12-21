@@ -113,3 +113,25 @@ Done before 07 at the author's request: it only touches the page.
 - ~~The 100 Exalted threshold looks low for thin leagues: HC Forbidden Rites shows Divine between 19 and 2000.~~ Resolved by 06: 1 Divine.
 - Standard prices jumped after 2026-12-07 22:00 UTC (Divine from about 250 to 1800 Exalted), when the challenge leagues stopped trading.
 - 2026-12-08 11:00 UTC had only Standard, Hardcore and one private league, so the default league will not always be a challenge league.
+
+### 09.1 · Farming list (2026-12-21)
+
+Issue [1](https://github.com/VictorCarvalho16/poe2-market-pulse/issues/1).
+
+- [x] Red: 7 UC-09.1 tests failing for missing behaviour
+- [x] Green: 116 tests pass, typecheck passes
+- [x] Names: all 63 checked against `Metadata/Items/<id>` in repoe-fork.github.io/poe2 `base_items.min.json`, none derived from ids
+- [x] Coverage measured on Conquerors of Wraeclast, the last 24 hours up to 2026-12-21 (hours priced with `priceHour`, summed in Divine; the fewest items reaching 95% of the candidates of each mechanic):
+
+| Mechanic | Items | Candidates | Coverage | Traded (Divine) |
+|----------|-------|------------|----------|-----------------|
+| Ritual | 7 | 25 | 95.5% | 1,424,900 |
+| Abyss | 6 | 20 | 97.3% | 1,723,291 |
+| Breach | 13 | 29 | 95.2% | 181,463 |
+| Delirium | 6 | 29 | 95.2% | 305,920 |
+| Expedition | 9 | 23 | 95.4% | 47,727 |
+| Essence | 22 | 82 | 95.3% | 22,509 |
+| **Total** | **63** | | | |
+
+- Candidates are the traded items that are not gems, soul cores, uniques, reliquary keys, the four Omens of Chaotic Quantity/Rarity/Monsters/Effectiveness, or already in `currencies.json`; items that fit no mechanic by id (Conqueror reforge items, Crisis Fragments, Origin items, fluxes) are not in any.
+- [ ] Author confirms the mechanic of each item ([issue 2](https://github.com/VictorCarvalho16/poe2-market-pulse/issues/2)): the first draft groups by internal id, which is a guess. Abyss includes the Abyssal Bench bones; Ritual holds the remaining omens; Liquid Verisium sits under Expedition.
