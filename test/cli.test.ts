@@ -15,6 +15,13 @@ test("UC-02.11 --help lists every command", () => {
   assert.match(res.stdout, /inspect/);
   assert.match(res.stdout, /catalog missing/);
   assert.match(res.stdout, /price \[--data dir\]/);
+  assert.match(res.stdout, /refresh \[--data dir\] \[--days N\]/);
+});
+
+test("UC-09.10 refresh validates --days before any request", () => {
+  const res = run("refresh", "--days", "abc");
+  assert.equal(res.status, 2);
+  assert.match(res.stderr, /--days must be a positive whole number, got "abc"/);
 });
 
 test("UC-02.11 an invalid value names the argument", () => {
