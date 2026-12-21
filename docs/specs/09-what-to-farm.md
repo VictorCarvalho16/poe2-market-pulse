@@ -21,7 +21,7 @@ Traded value also grows with the number of players running a mechanic. The panel
 - `src/catalog/farming.json`: `{ id, name, category }`, where the category is the mechanic: Ritual, Abyss, Breach, Delirium, Expedition or Essence.
 - The fewest items that cover at least 95% of each mechanic's traded value.
 - Left out: gems, uniques, reliquary keys, and items that no longer drop (the four Omens of Chaotic … since 1.0, still traded from old stock).
-- Names follow [spec 04](04-catalog.md#name-accuracy): checked against repoe-fork.github.io/poe2, never derived from ids.
+- Names follow [spec 04](04-catalog.md#name-accuracy): checked against repoe-fork.github.io/poe2, never derived from ids. Each name was read from `Metadata/Items/<id>` in `base_items.min.json` there (community data, not used at run time).
 - **The mechanic of each item needs the author's review in game.** Of 25 items looked up on poe2db, only Kulemak's Invitation states where it drops, and the PoE2 wiki blocks automated reading. The first draft groups items by internal id, which is a guess.
 - An item is in one list only. The price table keeps its 40 currencies.
 

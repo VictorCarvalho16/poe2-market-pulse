@@ -53,7 +53,7 @@ How work is done here (goals, red, green, refactor): [CLAUDE.md](CLAUDE.md).
 src/cli.ts     arguments in, one module called
 src/collect/   API client, sync, storage
 src/pricing/   price rules, league order, published JSON
-src/catalog/   names and categories of published currencies
+src/catalog/   names and categories of published currencies, and the farming list by mechanic
 src/shared/    market types, hour arithmetic
 web/           React page: data, domain (pure) and components
 test/          mirrors src/
