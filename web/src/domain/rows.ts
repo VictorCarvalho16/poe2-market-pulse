@@ -5,7 +5,7 @@ import { EXALTED } from "../../../src/pricing/hour.ts";
 import { CHANGE_TOLERANCE_HOURS, DISAGREE_RATIO, PRICE_HOURS, PRICE_WINDOW_HOURS } from "./rules.ts";
 import { EXALTED_UNIT, ratesFor, slugFor } from "./units.ts";
 
-const HOUR = 3600;
+export const HOUR = 3600;
 /** The row trend covers 7 days, like the chart's 7d range. */
 const TREND_HOURS = 168;
 
@@ -86,7 +86,7 @@ export function toRows(prices: LeaguePrices, unit: Unit): Row[] {
 }
 
 /** Index of the league's newest hour: the last one in which anything traded. */
-function leagueNewest({ hours, currencies }: LeaguePrices): number {
+export function leagueNewest({ hours, currencies }: LeaguePrices): number {
   const last = Math.max(-1, ...currencies.map((c) => c.priceEx.findLastIndex((v) => v !== null)));
   return last < 0 ? hours.length - 1 : last;
 }
@@ -99,7 +99,7 @@ function lastTraded(values: (number | null)[], until: number, count: number): nu
 }
 
 /** Median of up to 3 traded hours nearest to `target`, within the tolerance. */
-function baseline(hours: number[], values: (number | null)[], target: number): number | null {
+export function baseline(hours: number[], values: (number | null)[], target: number): number | null {
   const near = values
     .map((value, i) => ({ value, off: Math.abs(hours[i] - target), hour: hours[i] }))
     .filter((h): h is { value: number; off: number; hour: number } => h.value !== null && h.off <= CHANGE_TOLERANCE_HOURS * HOUR)
@@ -108,7 +108,7 @@ function baseline(hours: number[], values: (number | null)[], target: number): n
   return median(near.map((h) => h.value));
 }
 
-function change(now: number, before: number | null): number | null {
+export function change(now: number, before: number | null): number | null {
   return before ? ((now - before) / before) * 100 : null;
 }
 
@@ -122,7 +122,7 @@ function reasonsFor(pricesEx: number[], volumesEx: number[], divineEx: number | 
   return reasons;
 }
 
-function median(values: number[]): number | null {
+export function median(values: number[]): number | null {
   if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
   const mid = sorted.length >> 1;
