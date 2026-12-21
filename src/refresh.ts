@@ -9,6 +9,12 @@ export type RefreshSteps = {
 };
 
 /** Returns the exit code of the whole refresh. */
-export async function refresh(_steps: RefreshSteps): Promise<number> {
-  throw new Error("not implemented");
+export async function refresh({ sync, price, log = () => {} }: RefreshSteps): Promise<number> {
+  const code = await sync();
+  if (code !== 0) {
+    log("sync did not finish cleanly, price skipped: run refresh again to retry the failed hours");
+    return code;
+  }
+  await price();
+  return 0;
 }

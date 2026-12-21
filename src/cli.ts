@@ -5,6 +5,7 @@ import { fetchHour } from "./collect/api.ts";
 import { summariseHour } from "./collect/inspect.ts";
 import { FileStorage } from "./collect/storage.ts";
 import { exitCodeFor, sync } from "./collect/sync.ts";
+import { refresh } from "./refresh.ts";
 import { buildPrices } from "./pricing/build.ts";
 import { findMissing } from "./pricing/missing.ts";
 import { NoDataError } from "./pricing/window.ts";
@@ -16,6 +17,10 @@ commands:
   sync [--data dir] [--days N]
       Download the hours of the last N days (default 14) that are not stored yet.
       example: node src/cli.ts sync --days 2
+
+  refresh [--data dir] [--days N]
+      Run sync, then price if sync succeeded: the one command to update.
+      example: node src/cli.ts refresh
 
   price [--data dir]
       Rebuild the prices in <data>/public from the stored hours.
@@ -42,28 +47,44 @@ function hoursAgo(hours: number): number {
   return toHourId(Date.now() / 1000) - hours * HOUR_SECONDS;
 }
 
-async function runSync(args: string[]): Promise<void> {
-  const { values } = parseArgs({
-    args,
-    options: {
-      data: { type: "string", default: "./data" },
-      days: { type: "string", default: "14" },
-    },
-  });
-  const days = positiveInteger(values.days, "--days");
+const updateOptions = {
+  data: { type: "string", default: "./data" },
+  days: { type: "string", default: "14" },
+} as const;
 
-  const summary = await sync({ storage: new FileStorage(values.data), days, log: (msg) => console.log(msg) });
+async function runSync(args: string[]): Promise<void> {
+  const { values } = parseArgs({ args, options: updateOptions });
+  process.exitCode = await syncStep(values.data, positiveInteger(values.days, "--days"));
+}
+
+/** Downloads the missing hours and returns the exit code. */
+async function syncStep(data: string, days: number): Promise<number> {
+  const summary = await sync({ storage: new FileStorage(data), days, log: (msg) => console.log(msg) });
   console.log(
     `done: ${summary.downloaded} downloaded, ${summary.alreadyPresent} already present, ` +
       `${summary.failed.length} failed, ${summary.notPublished} not published yet`,
   );
-  process.exitCode = exitCodeFor(summary);
+  return exitCodeFor(summary);
+}
+
+async function priceStep(data: string): Promise<void> {
+  const summary = await buildPrices({ dataDir: data });
+  console.log(`done: ${summary.leagues} leagues, ${summary.hours} hours, written to ${data}/public`);
 }
 
 async function runPrice(args: string[]): Promise<void> {
   const { values } = parseArgs({ args, options: { data: { type: "string", default: "./data" } } });
-  const summary = await buildPrices({ dataDir: values.data });
-  console.log(`done: ${summary.leagues} leagues, ${summary.hours} hours, written to ${values.data}/public`);
+  await priceStep(values.data);
+}
+
+async function runRefresh(args: string[]): Promise<void> {
+  const { values } = parseArgs({ args, options: updateOptions });
+  const days = positiveInteger(values.days, "--days");
+  process.exitCode = await refresh({
+    sync: () => syncStep(values.data, days),
+    price: () => priceStep(values.data),
+    log: (msg) => console.error(msg),
+  });
 }
 
 async function runCatalog(args: string[]): Promise<void> {
@@ -99,7 +120,7 @@ async function runInspect(args: string[]): Promise<void> {
   for (const t of summary.topByVolume) console.log(`  ${t.volume}\t${t.marketId}`);
 }
 
-const commands: Record<string, (args: string[]) => Promise<void>> = { sync: runSync, price: runPrice, catalog: runCatalog, inspect: runInspect };
+const commands: Record<string, (args: string[]) => Promise<void>> = { sync: runSync, refresh: runRefresh, price: runPrice, catalog: runCatalog, inspect: runInspect };
 const [name, ...args] = process.argv.slice(2);
 
 if (name === "--help" || name === "-h" || args.includes("--help") || args.includes("-h")) {
