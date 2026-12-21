@@ -6,7 +6,7 @@ Hourly price history for the Path of Exile 2 currency exchange, built to run for
 
 ![Price table and Divine Orb chart](docs/screenshot.png)
 
-Values can be shown in any traded currency: Exalted by default, or Divine, Chaos, Mirror, Regal and the rest. Each price is the median of its last 3 traded hours, so one odd hour can't move it, and a doubtful price says why in words. The page explains the rules under "How prices are calculated". A converter turns any amount into another currency, each row shows its last 7 days, and ☆ pins a currency to the top in every league.
+Values can be shown in any traded currency: Exalted by default, or Divine, Chaos, Mirror, Regal and the rest. Each price is the median of its last 3 traded hours, so one odd hour can't move it, and a doubtful price says why in words. The page explains the rules under "How prices are calculated". A converter turns any amount into another currency, each row shows its last 7 days, and ☆ pins a currency to the top in every league. Above the converter, "What to farm now" ranks six map mechanics by the Divine their loot traded in 24 hours, with their top 3 items, always in Divine. It ranks traded value, not profit per hour, because the API has no drop rates; it is hidden for ended leagues and when Divine did not trade, and the page works without its file.
 
 ## Why
 
@@ -29,6 +29,8 @@ Requires Node.js 22.18+ (runs TypeScript directly).
 ```bash
 npm run setup     # install, once
 npm run refresh   # download the last 14 days into ./data and build the prices (over 10 minutes the first time)
+npm run sync      # only download (into ./data)
+npm run price     # only build prices and farming items into ./data/public
 npm run dev       # open http://localhost:5173
 ```
 

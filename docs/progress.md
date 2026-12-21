@@ -12,7 +12,7 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 | 06 | [Launch readiness](specs/06-launch-readiness.md) | implemented, awaiting in-game check | |
 | 07 | [AWS](specs/07-aws.md) | deferred, next after CI | |
 | 08 | [After launch](specs/08-after-launch.md) | done, awaiting author's review | 2026-12-08 |
-| 09 | [What to farm](specs/09-what-to-farm.md) | specified, 6 [issues](https://github.com/VictorCarvalho16/poe2-market-pulse/issues) open | |
+| 09 | [What to farm](specs/09-what-to-farm.md) | 09.1, 09.3, 09.4, 09.5 and 09.6 implemented (PRs open); issue 2 waits for the author | |
 | CI | [Checks on GitHub Actions](specs/ci.md) | specified, ready to start (the work it checks is on `main`) | |
 
 Everything above, except 07, 09 and CI, is merged into `main` and pushed (2026-12-08).
@@ -135,3 +135,23 @@ Issue [1](https://github.com/VictorCarvalho16/poe2-market-pulse/issues/1).
 
 - Candidates are the traded items that are not gems, soul cores, uniques, reliquary keys, the four Omens of Chaotic Quantity/Rarity/Monsters/Effectiveness, or already in `currencies.json`; items that fit no mechanic by id (Conqueror reforge items, Crisis Fragments, Origin items, fluxes) are not in any.
 - [ ] Author confirms the mechanic of each item ([issue 2](https://github.com/VictorCarvalho16/poe2-market-pulse/issues/2)): the first draft groups by internal id, which is a guess. Abyss includes the Abyssal Bench bones; Ritual holds the remaining omens; Liquid Verisium sits under Expedition.
+
+### 09.3 · Publish farming.json per league (2026-12-21)
+
+Issue [3](https://github.com/VictorCarvalho16/poe2-market-pulse/issues/3).
+
+- [x] Red: UC-09.2 test failing for the missing file (the guard that `prices.json` and `leagues.json` do not change already passed)
+- [x] Green: 118 tests pass, typecheck passes
+- [x] Real data (copy of `data/raw` and `data/state`, 336 hours, 10 leagues): `prices.json` of every league and `leagues.json` are identical to a run of the previous code, apart from `updatedAt`
+- [x] Conquerors of Wraeclast `farming.json`: 478,828 bytes, 191,991 bytes gzipped, under the 200 KB goal but with little margin (`prices.json` is 325,313 bytes); watch it if the list grows beyond 75 items
+
+### 09.5 · "What to farm now" panel (2026-12-21)
+
+Issue [5](https://github.com/VictorCarvalho16/poe2-market-pulse/issues/5).
+
+- [x] Red: 3 UC-09.9 tests failing against a stub of `loadFarming`
+- [x] Green: 129 tests pass, both typechecks pass
+- [x] `FarmPanel` loads `farming.json` only for the selected league, after the prices, in its own request; a failure or a missing file shows nothing
+- [x] Real data (copy of `data/raw` and `data/state`, up to 2026-12-21 19:00 UTC), Conquerors of Wraeclast: Abyss, Ritual, Delirium, Breach, Expedition, Essence, as expected
+- [x] 375 px: no sideways scroll, the panel starts under the selectors; its links are keyboard-reachable
+- [x] With `farming.json` deleted: no panel, and the table (42 rows), chart and converter work. Hidden for Forbidden Rites (ended) and Standard (under 100 Divine per mechanic)
