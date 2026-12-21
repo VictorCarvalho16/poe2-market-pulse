@@ -16,3 +16,9 @@ export const OLD_AFTER_HOURS = 3;
 export const INACTIVE_AFTER_HOURS = 24;
 /** The site is late once its newest hour ended more than this many hours ago. */
 export const DELAYED_AFTER_HOURS = 3;
+
+// What to farm (spec 09).
+/** A mechanic is ranked only when its loot traded at least this many Divine in 24 hours. */
+export const FARM_MIN_DIVINE = 100;
+/** Each ranked mechanic names this many items, the ones with the most traded value. */
+export const FARM_TOP_ITEMS = 3;
