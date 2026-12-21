@@ -3,7 +3,7 @@
 
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { loadCatalog, type CatalogEntry } from "../catalog/catalog.ts";
+import { loadCatalog, loadFarming, type CatalogEntry, type FarmingEntry } from "../catalog/catalog.ts";
 import { rankLeagues } from "./leagues.ts";
 import { buildSeries } from "./series.ts";
 import type { CurrencySeries, PublishedSeries } from "./types.ts";
@@ -16,6 +16,8 @@ export type BuildOptions = {
   now?: () => number;
   /** Items to publish. Defaults to the repository catalog. */
   catalog?: CatalogEntry[];
+  /** Farming items to publish. Defaults to the repository farming list. */
+  farming?: FarmingEntry[];
 };
 
 export type BuildSummary = { leagues: number; hours: number };
