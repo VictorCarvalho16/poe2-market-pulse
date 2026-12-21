@@ -135,3 +135,12 @@ Issue [1](https://github.com/VictorCarvalho16/poe2-market-pulse/issues/1).
 
 - Candidates are the traded items that are not gems, soul cores, uniques, reliquary keys, the four Omens of Chaotic Quantity/Rarity/Monsters/Effectiveness, or already in `currencies.json`; items that fit no mechanic by id (Conqueror reforge items, Crisis Fragments, Origin items, fluxes) are not in any.
 - [ ] Author confirms the mechanic of each item ([issue 2](https://github.com/VictorCarvalho16/poe2-market-pulse/issues/2)): the first draft groups by internal id, which is a guess. Abyss includes the Abyssal Bench bones; Ritual holds the remaining omens; Liquid Verisium sits under Expedition.
+
+### 09.3 · Publish farming.json per league (2026-12-21)
+
+Issue [3](https://github.com/VictorCarvalho16/poe2-market-pulse/issues/3).
+
+- [x] Red: UC-09.2 test failing for the missing file (the guard that `prices.json` and `leagues.json` do not change already passed)
+- [x] Green: 118 tests pass, typecheck passes
+- [x] Real data (copy of `data/raw` and `data/state`, 336 hours, 10 leagues): `prices.json` of every league and `leagues.json` are identical to a run of the previous code, apart from `updatedAt`
+- [x] Conquerors of Wraeclast `farming.json`: 478,828 bytes, 191,991 bytes gzipped, under the 200 KB goal but with little margin (`prices.json` is 325,313 bytes); watch it if the list grows beyond 75 items
