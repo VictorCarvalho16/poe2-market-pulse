@@ -7,6 +7,7 @@ import { EXALTED_UNIT, pickUnit, unitOptions } from "../domain/units.ts";
 import { delayedHours, isInactive, parseView, toSearch, type ViewState } from "../domain/view.ts";
 import { loadFavourites, pinFirst, saveFavourites, type KeyValueStore } from "../domain/favourites.ts";
 import { Converter } from "./Converter.tsx";
+import { FarmPanel } from "./FarmPanel.tsx";
 import { Detail } from "./Detail.tsx";
 import { HowPrices } from "./HowPrices.tsx";
 import { PriceTable, type Sort } from "./PriceTable.tsx";
@@ -85,6 +86,7 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
   );
   const listing = data && selected && (
     <section key="list" aria-label="Prices">
+      {!isInactive(league, leagues) && <FarmPanel key={view.league} league={view.league} get={get} />}
       <Converter key={view.league} prices={data} />
       <div className="controls">
         <label>

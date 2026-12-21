@@ -25,8 +25,12 @@ export async function loadPrices(get: Get, slug: string): Promise<LeaguePrices> 
 }
 
 /** The farming items of one league, in the shape of `prices.json`. */
-export async function loadFarming(_get: Get, _slug: string): Promise<LeaguePrices> {
-  throw new Error("not implemented");
+export async function loadFarming(get: Get, slug: string): Promise<LeaguePrices> {
+  const farming = await readJson<LeaguePrices | null>(get, `/${slug}/farming.json`);
+  if (!farming || typeof farming.lowConfidenceBelowDiv !== "number" || !Array.isArray(farming.currencies)) {
+    throw new MissingData(`${slug}/farming.json is missing or out of date`);
+  }
+  return farming;
 }
 
 async function readJson<T>(get: Get, url: string): Promise<T> {

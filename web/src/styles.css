@@ -82,6 +82,17 @@ a.badge { text-decoration: underline dotted; }
 .converter select { min-width: 0; max-width: 100%; }
 .converter output { flex-basis: 100%; }
 .converter output strong { font-size: 1.2rem; }
+.farm { margin-block: 12px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.farm h2 { margin: 0 0 4px; font-size: 1.1rem; }
+.farm h3 { margin: 0; font-size: 1rem; }
+.farm ol, .farm ul { list-style: none; margin: 0; padding: 0; }
+.farm ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 10px; margin-top: 8px; }
+.farm ol > li { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
+.farm-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 6px; font-size: 0.85rem; }
+.farm ul li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding-block: 2px; font-size: 0.9rem; }
+.farm-name { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
+.farm .badge { margin-left: 0; }
+a.inline { color: inherit; }
 .star { border: 0; background: none; padding: 0 6px 0 0; color: var(--muted); }
 .star[aria-pressed="true"] { color: var(--accent); }
 .column-title { color: var(--muted); font-size: 0.85rem; font-weight: normal; }
