@@ -27,8 +27,9 @@ test("UC-09.1 a fine list has no problems", () => {
 });
 
 test("UC-09.1 a duplicate id or name is reported", () => {
-  assert.match(problems([...valid(), entry("Ritual", valid()[0].id)]), /duplicate id/);
-  assert.match(problems([...valid(), entry("Ritual", "Metadata/Items/Test/new", valid()[0].name)]), /duplicate name/);
+  const list = valid(); // built once: every call makes new ids
+  assert.match(problems([...list, entry("Ritual", list[0].id)]), /duplicate id/);
+  assert.match(problems([...list, entry("Ritual", "Metadata/Items/Test/new", list[0].name)]), /duplicate name/);
 });
 
 test("UC-09.1 an empty field is reported", () => {
