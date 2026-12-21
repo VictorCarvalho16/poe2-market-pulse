@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import type { CatalogEntry } from "../../src/catalog/catalog.ts";
+import type { CatalogEntry, FarmingEntry } from "../../src/catalog/catalog.ts";
 import { FileStorage } from "../../src/collect/storage.ts";
 import { buildPrices } from "../../src/pricing/build.ts";
 import { findMissing } from "../../src/pricing/missing.ts";
@@ -58,4 +58,40 @@ test("UC-04.3 unlisted currencies are ranked by traded value, public leagues onl
     { id: VAAL, volumeEx: 150 },
   ]);
   assert.equal((await findMissing({ dataDir: dir, catalog, limit: 1 })).length, 1);
+});
+
+const farming: FarmingEntry[] = [
+  { id: OMEN, name: "Omen of Chaos", category: "Ritual" },
+  { id: VAAL, name: "Vaal Thing", category: "Breach" },
+  { id: MIRROR, name: "Never Traded", category: "Delirium" },
+];
+
+test("UC-09.2 farming.json holds the farming items that traded, named, in farming order, in the shape of prices.json", async (t) => {
+  const dir = await dataWith(t, [chaosExalted, divineExalted, against(VAAL, 100), against(OMEN, 50)]);
+  await buildPrices({ dataDir: dir, catalog, farming });
+  const out: LeaguePrices = JSON.parse(await readFile(join(dir, "public/forbidden-rites/farming.json"), "utf8"));
+  const prices: LeaguePrices = JSON.parse(await readFile(join(dir, "public/forbidden-rites/prices.json"), "utf8"));
+  assert.deepEqual(
+    out.currencies.map((c) => [c.id, c.name, c.category]),
+    [
+      [OMEN, "Omen of Chaos", "Ritual"],
+      [VAAL, "Vaal Thing", "Breach"],
+    ],
+  );
+  assert.deepEqual(Object.keys(out).sort(), Object.keys(prices).sort());
+  assert.equal(out.updatedAt, prices.updatedAt);
+});
+
+test("UC-09.2 prices.json and leagues.json do not change when farming items are published", async (t) => {
+  const markets = [chaosExalted, divineExalted, against(VAAL, 100)];
+  const without = await dataWith(t, markets);
+  const withFarming = await dataWith(t, markets);
+  await buildPrices({ dataDir: without, catalog, farming: [], now: () => 0 });
+  await buildPrices({ dataDir: withFarming, catalog, farming, now: () => 0 });
+  for (const file of ["forbidden-rites/prices.json", "leagues.json"]) {
+    assert.equal(
+      await readFile(join(withFarming, "public", file), "utf8"),
+      await readFile(join(without, "public", file), "utf8"),
+    );
+  }
 });

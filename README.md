@@ -29,7 +29,7 @@ Requires Node.js 22.18+ (runs TypeScript directly).
 ```bash
 npm run setup     # install, once
 npm run sync      # download the last 14 days into ./data (over 10 minutes the first time)
-npm run price     # build the prices into ./data/public
+npm run price     # build prices and farming items into ./data/public
 npm run dev       # open http://localhost:5173
 ```
 
