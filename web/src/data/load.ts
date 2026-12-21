@@ -24,6 +24,11 @@ export async function loadPrices(get: Get, slug: string): Promise<LeaguePrices> 
   return prices;
 }
 
+/** The farming items of one league, in the shape of `prices.json`. */
+export async function loadFarming(_get: Get, _slug: string): Promise<LeaguePrices> {
+  throw new Error("not implemented");
+}
+
 async function readJson<T>(get: Get, url: string): Promise<T> {
   let res: Response;
   try {
