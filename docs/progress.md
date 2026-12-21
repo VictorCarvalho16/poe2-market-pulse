@@ -12,9 +12,10 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 | 06 | [Launch readiness](specs/06-launch-readiness.md) | implemented, awaiting in-game check | |
 | 07 | [AWS](specs/07-aws.md) | deferred, next after CI | |
 | 08 | [After launch](specs/08-after-launch.md) | done, awaiting author's review | 2026-12-08 |
+| 09 | [What to farm](specs/09-what-to-farm.md) | specified, 6 [issues](https://github.com/VictorCarvalho16/poe2-market-pulse/issues) open | |
 | CI | [Checks on GitHub Actions](specs/ci.md) | specified, ready to start (the work it checks is on `main`) | |
 
-Everything above, except 07 and CI, is merged into `main` and pushed (2026-12-08).
+Everything above, except 07, 09 and CI, is merged into `main` and pushed (2026-12-08).
 
 ## Waiting on the author
 
@@ -22,6 +23,7 @@ Everything above, except 07 and CI, is merged into `main` and pushed (2026-12-08
 - 03, 04, 06: one in-game check on Standard: three prices against the game or poe.ninja, and the 40 names and categories in [currencies.json](../src/catalog/currencies.json). It closes all three.
 - 05: try the page on your own screen and phone.
 - 08: try the converter, row trends and favourites while playing.
+- 09: once the farming list exists, confirm in game which mechanic drops each item ([issue 2](https://github.com/VictorCarvalho16/poe2-market-pulse/issues/2)).
 
 ## Log
 
