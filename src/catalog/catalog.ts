@@ -40,3 +40,24 @@ export function validateCatalog(list: { id: string; name: string; category: stri
   }
   return problems;
 }
+
+// The farming list: items that drop from one of six map mechanics (spec 09).
+export const MECHANICS = ["Ritual", "Abyss", "Breach", "Delirium", "Expedition", "Essence"] as const;
+
+export type Mechanic = (typeof MECHANICS)[number];
+export type FarmingEntry = { id: string; name: string; category: Mechanic };
+
+export const MIN_PER_MECHANIC = 3;
+export const MAX_FARMING_ITEMS = 75;
+
+export function loadFarming(): FarmingEntry[] {
+  return [];
+}
+
+/** Problems found in a farming list, as readable sentences. Empty when it is fine. */
+export function validateFarming(
+  list: { id: string; name: string; category: string }[],
+  currencyIds: ReadonlySet<string>,
+): string[] {
+  return [];
+}
