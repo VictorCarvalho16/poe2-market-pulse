@@ -163,7 +163,7 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
           {import.meta.env.DEV && (
             <>
               {" "}
-              Development build: run <code>npm run sync</code> and <code>npm run price</code>, then reload.
+              Development build: run <code>npm run refresh</code>, then reload.
             </>
           )}
         </p>

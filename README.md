@@ -28,12 +28,13 @@ Requires Node.js 22.18+ (runs TypeScript directly).
 
 ```bash
 npm run setup     # install, once
-npm run sync      # download the last 14 days into ./data (over 10 minutes the first time)
-npm run price     # build prices and farming items into ./data/public
+npm run refresh   # download the last 14 days into ./data and build the prices (over 10 minutes the first time)
+npm run sync      # only download (into ./data)
+npm run price     # only build prices and farming items into ./data/public
 npm run dev       # open http://localhost:5173
 ```
 
-To update, run `sync` and `price` again and reload the page. After pulling a change to the price rules, run `price` again: it rebuilds `./data/public` from the stored hours.
+To update, run `npm run refresh` again and reload the page. It runs `sync`, then `price` only if `sync` succeeded (when an hour failed it exits 1 and leaves the old prices; run it again to retry). The two steps also work on their own: `npm run sync` downloads, `npm run price` rebuilds `./data/public`. After pulling a change to the price rules, run `price` again: it rebuilds `./data/public` from the stored hours.
 
 ```bash
 npm test

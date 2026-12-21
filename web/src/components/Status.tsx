@@ -12,8 +12,8 @@ export function Failure({ error, onRetry }: { error: Error; onRetry: () => void 
         <p>Prices update every hour. Please check back soon.</p>
         {import.meta.env.DEV && (
           <>
-            <p className="muted">Development build: download the data and build the prices, then reload.</p>
-            <pre>npm run sync{"\n"}npm run price</pre>
+            <p className="muted">Development build: download the data and build the prices with one command, then reload.</p>
+            <pre>npm run refresh</pre>
           </>
         )}
       </div>
