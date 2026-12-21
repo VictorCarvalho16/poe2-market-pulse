@@ -23,7 +23,7 @@ export type BuildOptions = {
 export type BuildSummary = { leagues: number; hours: number };
 
 export async function buildPrices(opts: BuildOptions): Promise<BuildSummary> {
-  const { dataDir, days = 14, now = Date.now, catalog = loadCatalog() } = opts;
+  const { dataDir, days = 14, now = Date.now, catalog = loadCatalog(), farming = loadFarming() } = opts;
   const { hours, leagues, lastTraded, newestMarkets } = await readWindow(dataDir, days);
 
   // Write aside and swap, so a failed run leaves the previous output in place.
@@ -37,6 +37,7 @@ export async function buildPrices(opts: BuildOptions): Promise<BuildSummary> {
     const series = buildSeries(hours, leagues.get(name)!, updatedAt);
     const currencies = publish(series.currencies, catalog);
     await writeJson(join(staging, slug, "prices.json"), { ...series, currencies });
+    await writeJson(join(staging, slug, "farming.json"), { ...series, currencies: publish(series.currencies, farming) });
   }
   await writeJson(join(staging, "leagues.json"), entries);
 
@@ -45,8 +46,8 @@ export async function buildPrices(opts: BuildOptions): Promise<BuildSummary> {
   return { leagues: entries.length, hours: hours.length };
 }
 
-/** Keeps the catalog items that traded, in catalog order, with their names. */
-function publish(series: CurrencySeries[], catalog: CatalogEntry[]): PublishedSeries[] {
+/** Keeps the listed items that traded, in list order, with their names. */
+function publish(series: CurrencySeries[], catalog: { id: string; name: string; category: string }[]): PublishedSeries[] {
   const byId = new Map(series.map((s) => [s.id, s]));
   return catalog.flatMap(({ id, name, category }) => {
     const found = byId.get(id);
