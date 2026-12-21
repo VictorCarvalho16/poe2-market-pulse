@@ -12,7 +12,7 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 | 06 | [Launch readiness](specs/06-launch-readiness.md) | implemented, awaiting in-game check | |
 | 07 | [AWS](specs/07-aws.md) | deferred, next after CI | |
 | 08 | [After launch](specs/08-after-launch.md) | done, awaiting author's review | 2026-12-08 |
-| 09 | [What to farm](specs/09-what-to-farm.md) | 09.1, 09.3, 09.4, 09.5 and 09.6 implemented (PRs open); issue 2 waits for the author | |
+| 09 | [What to farm](specs/09-what-to-farm.md) | 09.1, 09.3, 09.4, 09.5 and 09.6 implemented (PRs open); issue 2 researched from guides ([09-item-mechanics](research/09-item-mechanics.md)): 55 of 63 confirmed, 8 still need a person in game | |
 | CI | [Checks on GitHub Actions](specs/ci.md) | specified, ready to start (the work it checks is on `main`) | |
 
 Everything above, except 07, 09 and CI, is merged into `main` and pushed (2026-12-08).
