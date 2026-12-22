@@ -35,7 +35,7 @@ Per market and hour the API gives the traded volume of each side, the lowest and
 - **Pricing publishes pairs.** For every market of a league, the last 6 hours of: average rate, lowest and highest price traded, lowest stock of each side, and the value traded in Exalted. Items outside the catalog get a name derived from their id, marked as not reviewed.
 - **A "Plays" tab** lists *spreads*: an item traded against Chaos, Exalted or Divine (the quote), with a suggested buy order at the typical low and sell order at the typical high. The gain is earned only if both orders fill, and the page says so.
 - **Balances.** The player enters how many Chaos, Exalted and Divine they hold. A spread is offered only if they hold its quote currency. The order size is capped by the balance and by the market's volume, and the gain for that size is shown.
-- **Bases.** A hand-written `bases.json`, reviewed by the author, lists item bases worth picking up and the minimum item level. The Plays tab shows them and copies a loot filter block for them.
+- **Bases.** A hand-written `bases.json`, reviewed by the author, lists item bases worth picking up and the minimum item level. The Drops tab (the Plays tab until [spec 13](13-phone.md)) shows them and copies a loot filter block for them.
 
 ## Decisions (2026-12-19)
 

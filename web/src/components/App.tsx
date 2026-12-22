@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import type { LeagueEntry } from "../../../src/pricing/types.ts";
 import { loadLeagues, loadPrices } from "../data/load.ts";
 import { useLoad } from "../data/use-load.ts";
 import { filterRows, sortRows, toRows, type SortKey } from "../domain/rows.ts";
 import { EXALTED_UNIT, pickUnit, unitOptions } from "../domain/units.ts";
-import { delayedHours, isInactive, parseView, toSearch, type ViewState } from "../domain/view.ts";
+import { DEFAULT_ITEM, delayedHours, isInactive, parseView, toSearch, type ViewState } from "../domain/view.ts";
 import { loadFavourites, pinFirst, saveFavourites, type KeyValueStore } from "../domain/favourites.ts";
 import { Converter } from "./Converter.tsx";
 import { FarmPanel } from "./FarmPanel.tsx";
 import { Detail } from "./Detail.tsx";
+import { Drops } from "./Drops.tsx";
 import { HowPrices } from "./HowPrices.tsx";
 import { Plays } from "./Plays.tsx";
 import { PriceTable, type Sort } from "./PriceTable.tsx";
@@ -61,7 +63,9 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
     saveFavourites(browserStore(), next);
   };
 
-  const [tab, setTab] = useState<"prices" | "plays">("prices");
+  const { tab } = view;
+  // On a phone the chart opens inside the list, so it starts closed unless the link names a currency.
+  const [chartOpen, setChartOpen] = useState(view.item !== DEFAULT_ITEM);
   const layout = useLayout();
   const [attempt, setAttempt] = useState(0);
   const prices = useLoad(`${view.league}#${attempt}`, () => loadPrices(get, view.league));
@@ -113,9 +117,15 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
           onSort={onSort}
           favourites={favourites}
           onFavourite={toggleFavourite}
+          detail={layout === "phone" ? (chartOpen ? chart : null) : undefined}
           onSelect={(item) => {
-            change({ item });
+            // Rendered before scrolling: closing the chart of a row above moves the tapped one.
+            flushSync(() => {
+              setChartOpen(item !== selected.slug || !chartOpen);
+              change({ item });
+            });
             document.querySelector(".detail")?.scrollIntoView({ block: "nearest" });
+            if (layout === "phone") document.querySelector("tr.selected")?.scrollIntoView({ block: "nearest" });
           }}
         />
       ) : (
@@ -164,8 +174,9 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
         options={[
           ["prices", "Prices"],
           ["plays", "Plays"],
+          ["drops", "Drops"],
         ]}
-        onChange={setTab}
+        onChange={(next) => change({ tab: next })}
       />
 
       {delayed !== null && (
@@ -184,11 +195,14 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
       {tab === "plays" && data && (
         <Plays key={view.league} get={get} league={view.league} prices={data} unit={unit} unitName={unitName} store={browserStore()} />
       )}
+      {tab === "drops" && data && (
+        <Drops key={view.league} get={get} league={view.league} prices={data} unit={unit} unitName={unitName} store={browserStore()} />
+      )}
       {tab === "prices" && (
         <>
           {data && selected && !isInactive(league, leagues) && <FarmPanel key={view.league} league={view.league} get={get} />}
-          {/* On a phone the prices come before the chart, so they are visible with little scrolling. */}
-          {layout === "phone" && [converter, listing, chart]}
+          {/* On a phone the chart opens under the tapped row, inside the list (spec 13). */}
+          {layout === "phone" && [converter, listing]}
           {layout === "column" && [chart, converter, listing]}
           {layout === "side-by-side" && data && selected && (
             <div className="side-by-side">

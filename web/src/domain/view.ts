@@ -6,10 +6,16 @@ import { DELAYED_AFTER_HOURS, INACTIVE_AFTER_HOURS } from "./rules.ts";
 import { EXALTED_UNIT, LEGACY_UNITS } from "./units.ts";
 
 const HOUR = 3600;
+/** The currency shown when the link names none. */
+export const DEFAULT_ITEM = "divine-orb";
 const RANGE_HOURS = { "24h": 24, "7d": 168 };
 
 export type Range = keyof typeof RANGE_HOURS;
-export type ViewState = { league: string; unit: Unit; item: string; range: Range };
+export type ViewState = { league: string; unit: Unit; item: string; range: Range; tab: Tab };
+
+/** The screens of the page (spec 13). */
+export const TABS = ["prices", "plays", "drops"] as const;
+export type Tab = (typeof TABS)[number];
 
 export const RANGES = Object.keys(RANGE_HOURS) as Range[];
 
@@ -17,14 +23,16 @@ export function parseView(search: string, leagues: LeagueEntry[]): ViewState {
   const params = new URLSearchParams(search);
   const league = params.get("league");
   const range = params.get("range") as Range;
+  const tab = params.get("tab") as Tab;
   const unit = params.get("unit") ?? "";
   const known = Object.hasOwn(LEGACY_UNITS, unit) ? LEGACY_UNITS[unit] : unit;
   return {
     league: leagues.some((l) => l.slug === league) ? league! : defaultLeague(leagues),
     // Whether the league traded it is checked once its prices are loaded (pickUnit).
     unit: /^[a-z0-9]+(-[a-z0-9]+)*$/.test(known) ? known : EXALTED_UNIT,
-    item: params.get("item") || "divine-orb",
+    item: params.get("item") || DEFAULT_ITEM,
     range: RANGES.includes(range) ? range : "7d",
+    tab: TABS.includes(tab) ? tab : "prices",
   };
 }
 

@@ -84,7 +84,7 @@ test("UC-05.11 a currency the league never traded falls back to Exalted", () => 
 test("UC-05.12 the currency is kept in the URL by name", () => {
   const leagues = [{ slug: "standard", name: "Standard", markets: 1, lastTradedHour: 0 }];
   for (const unit of ["chaos-orb", "mirror-of-kalandra", "regal-orb"]) {
-    const view = { league: "standard", unit, item: "divine-orb", range: "7d" } as const;
+    const view = { league: "standard", unit, item: "divine-orb", range: "7d", tab: "prices" } as const;
     assert.deepEqual(parseView(toSearch(view), leagues), view);
   }
 });

@@ -15,6 +15,7 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 | 10 | [Side by side](specs/10-side-by-side.md) | implemented, awaiting author's review | |
 | 11 | [Plays](specs/11-plays.md) | done, awaiting author's try while playing and review of bases.json | 2026-12-20 |
 | 12 | [Drops](specs/12-drops.md) | done, names filled, awaiting author's try of the filter in game | 2026-12-20 |
+| 13 | [Easier on a phone](specs/13-phone.md) | done, awaiting author's try on a phone | 2026-12-22 |
 
 Deliveries 07 (AWS) and CI were dropped by the author on 2026-12-22, to keep the project simple and local.
 
@@ -130,11 +131,18 @@ Display only, so no new unit tests: the existing 133 pass, typecheck and build p
 
 Asked by the author after a review of the page.
 
-- [x] Red: 5 tests failing (UC-03.14, 06.3, 06.10, 09.3, 12.6), then green: 183 tests, typecheck and build pass. The published-shape tests of UC-06.10 and 12.1 now expect `tradedEx`
+- [x] Red: 5 tests failing (UC-03.14, 06.3, 06.10, 09.3, 12.6), then green: 184 tests, typecheck and build pass. The published-shape tests of UC-06.10 and 12.1 now expect `tradedEx`
 - [x] 24h volume and the farming ranking count what traded against Exalted and Divine together. Real data, Conquerors of Wraeclast: Essence 15,948 to 27,148 Divine, Expedition 43,488 to 59,638; same ranking, and every price and warning unchanged
 - [x] Old data names its age and the command, once per page; the Plays tab no longer repeats it
 - [x] All 648 traded items outside the catalog have their in-game name; no derived name is left in Plays or Drops
 - [x] Browser at 1280 and 375 px: no sideways scroll, no console errors, no banner on fresh data, the banner on data made 20 hours old
+
+### 13 · Easier on a phone (2026-12-22)
+
+- [x] Red: UC-13.1 and the two UC-05.7 round trips failing, because the tab is now part of the view; then green: 185 tests, typecheck and build pass
+- [x] Browser at 375 px, no sideways scroll on any tab and no console errors: the chart opens under the tapped row with both in view, closes on a second tap and moves to another row; the star is 44 × 44 px and does not select; Plays is 1,389 px tall with 12 closed spreads (it was 7,005 px with the drops); Drops is 1,909 px and is still open after a load from its link
+- [x] Browser at 768 and 1280 px: the chart stays outside the table, as in spec 10; the star is 32 × 32 px
+- [x] Found there: the larger star pushed long names to a second line, and the scroll to the chart waited for an animation frame that sometimes came late. Both fixed
 
 ## Notes for later specs
 

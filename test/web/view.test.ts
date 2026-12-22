@@ -10,7 +10,7 @@ const leagues = [
   { slug: "standard", name: "Standard", markets: 2, lastTradedHour: NEWEST },
   { slug: "hardcore", name: "Hardcore", markets: 1, lastTradedHour: NEWEST },
 ];
-const defaults = { league: "standard", unit: "exalted-orb", item: "divine-orb", range: "7d" } as const;
+const defaults = { league: "standard", unit: "exalted-orb", item: "divine-orb", range: "7d", tab: "prices" } as const;
 
 test("UC-05.6 a range keeps the last hours and their gaps", () => {
   const hours = Array.from({ length: 200 }, (_, i) => i * 3600);
@@ -24,7 +24,7 @@ test("UC-05.6 a range keeps the last hours and their gaps", () => {
 });
 
 test("UC-05.7 the view round-trips through the URL", () => {
-  const view = { league: "hardcore", unit: "divine-orb", item: "chaos-orb", range: "24h" } as const;
+  const view = { league: "hardcore", unit: "divine-orb", item: "chaos-orb", range: "24h", tab: "prices" } as const;
   assert.deepEqual(parseView(toSearch(view), leagues), view);
 });
 
@@ -78,4 +78,11 @@ test("UC-05.9 changes carry an arrow and a sign", () => {
   assert.equal(formatChange(-4), "▼ −4.0%");
   assert.equal(formatChange(0.01), "0.0%");
   assert.equal(formatChange(null), "—");
+});
+
+test("UC-13.1 the tab is kept in the URL, and an unknown one opens the prices", () => {
+  for (const tab of ["prices", "plays", "drops"] as const) {
+    assert.equal(parseView(toSearch({ ...defaults, tab }), leagues).tab, tab);
+  }
+  assert.equal(parseView("?tab=nope", leagues).tab, "prices");
 });

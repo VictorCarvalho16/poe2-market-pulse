@@ -21,6 +21,7 @@ Done in order. Each one leaves the project working and is reviewed before the ne
 | 10 | [Side by side](10-side-by-side.md) | List and chart in view together | move between currencies without scrolling |
 | 11 | [Plays](11-plays.md) | Spreads, balances, bases | know where to place orders and which bases to keep |
 | 12 | [Drops](12-drops.md) | Drops worth picking up, filter block | pick up what sells today |
+| 13 | [Easier on a phone](13-phone.md) | Chart in the list, compact spreads, a Drops tab, the tab in the link | use the page beside the game |
 
 Status is tracked in [progress.md](../progress.md).
 

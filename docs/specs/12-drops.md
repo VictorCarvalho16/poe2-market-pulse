@@ -14,7 +14,7 @@ Gear bases are not traded there. The only source of what builds use is poe.ninja
 
 - **Pricing publishes every priced item.** Next to `prices.json` (the catalog), `items.json` holds every item that has an Exalted price, for the last 6 hours, in the same shape, each marked reviewed or not.
 - **Reviewed names.** `src/catalog/names.json` maps item ids to their in-game names. On 2026-12-22 it was filled for all 648 traded items outside the catalog from `Metadata/Items/<id>` in `base_items.min.json` at repoe-fork.github.io/poe2, the source of [spec 04](04-catalog.md#name-accuracy); all 103 names the project already had agree with it. New items are added by the author. An item is reviewed when it is in the catalog or in that file; other names are derived (spec 11) and stay out of the filter, since a filter needs the exact name.
-- **A "Drops worth picking up" section** in the Plays tab lists items worth at least the chosen value (1 Exalted by default) that trade steadily, most valuable first, with a button that copies the filter block.
+- **A "Drops worth picking up" section** in the Drops tab (the Plays tab until [spec 13](13-phone.md)) lists items worth at least the chosen value (1 Exalted by default) that trade steadily, most valuable first, with a button that copies the filter block.
 
 ## Decisions (2026-12-20)
 
@@ -71,7 +71,7 @@ Show # poe2-market-pulse: drops worth <minEx>+ Exalted Orb
 
 An empty group gives no block.
 
-**Display.** In the Plays tab, under the spreads: the minimum value field, a table (name, price in the display currency, units per hour), "name not reviewed" on derived names, the copy button and "N items wait for a reviewed name in `src/catalog/names.json`". The minimum value is kept in `localStorage`.
+**Display.** In the Drops tab: the minimum value field, a table (name, price in the display currency, units per hour), "name not reviewed" on derived names, the copy button and "N items wait for a reviewed name in `src/catalog/names.json`". The minimum value is kept in `localStorage`.
 
 ## Testing
 

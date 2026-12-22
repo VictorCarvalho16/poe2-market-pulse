@@ -6,19 +6,24 @@ export function Loading() {
 
 export function Failure({ error, onRetry }: { error: Error; onRetry: () => void }) {
   if (error instanceof MissingData) {
-    return (
-      <div className="status" role="alert">
-        <h2>No prices yet</h2>
-        <p>Download the data and build the prices with this command, then reload the page.</p>
-        <pre>npm run refresh</pre>
-      </div>
-    );
+    return <NoData title="No prices yet" />;
   }
   return (
     <div className="status" role="alert">
       <h2>Could not load the prices</h2>
       <p>{describe(error)}</p>
       <button onClick={onRetry}>Try again</button>
+    </div>
+  );
+}
+
+/** The files are not there: says which command makes them. */
+export function NoData({ title }: { title: string }) {
+  return (
+    <div className="status" role="alert">
+      <h2>{title}</h2>
+      <p>Download the data and build the prices with this command, then reload the page.</p>
+      <pre>npm run refresh</pre>
     </div>
   );
 }

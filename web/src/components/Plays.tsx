@@ -1,33 +1,28 @@
-// The Plays tab (spec 11): spreads to work with orders, sized to what the player holds, and bases worth keeping.
+// The Plays tab (spec 11): spreads to work with orders, sized to what the player holds.
 
 import { useMemo, useState } from "react";
-import type { ItemsFile, LeaguePrices, PairsFile, PublishedBase } from "../../../src/pricing/types.ts";
-import { loadBases, loadItems, loadPairs, MissingData, type Get } from "../data/load.ts";
+import type { LeaguePrices, PairsFile } from "../../../src/pricing/types.ts";
+import { loadPairs, MissingData, type Get } from "../data/load.ts";
 import { useLoad } from "../data/use-load.ts";
-import { filterBlock } from "../domain/bases.ts";
-import { dropFilterBlock, findDrops, loadDropMin, saveDropMin } from "../domain/drops.ts";
 import { convert } from "../domain/convert.ts";
 import type { KeyValueStore } from "../domain/favourites.ts";
 import { formatNumber } from "../domain/format.ts";
 import { loadPlaySettings, savePlaySettings } from "../domain/play-settings.ts";
 import { CORES, findSpreads, type Balances, type PlaySettings, type Spread } from "../domain/plays.ts";
-import { MIN_DROP_UNITS_PER_HOUR, MIN_MARGIN, PLAY_HOURS } from "../domain/rules.ts";
+import { MIN_MARGIN, PLAY_HOURS } from "../domain/rules.ts";
 import { EXALTED_UNIT } from "../domain/units.ts";
 import type { Unit } from "../domain/rows.ts";
-import { Failure, Loading } from "./Status.tsx";
+import { Failure, Loading, NoData } from "./Status.tsx";
+import { useLayout } from "./use-layout.ts";
 
 /** More would not fit a second screen; the list is ordered best first. */
 const SHOWN = 15;
-/** The drops table is a priority list: the top of it is what matters. */
-const DROPS_SHOWN = 30;
 
 type Props = { get: Get; league: string; prices: LeaguePrices; unit: Unit; unitName: string; store: KeyValueStore | null };
 
 export function Plays({ get, league, prices, unit, unitName, store }: Props) {
   const [attempt, setAttempt] = useState(0);
   const pairs = useLoad(`${league}#pairs#${attempt}`, () => loadPairs(get, league));
-  const bases = useLoad(`bases#${attempt}`, () => loadBases(get));
-  const items = useLoad(`${league}#items#${attempt}`, () => loadItems(get, league));
   const [settings, setSettings] = useState(() => loadPlaySettings(store));
   const update = (next: PlaySettings) => {
     setSettings(next);
@@ -40,13 +35,11 @@ export function Plays({ get, league, prices, unit, unitName, store }: Props) {
       {pairs.status === "loading" && <Loading />}
       {pairs.status === "failed" &&
         (pairs.error instanceof MissingData ? (
-          <NoPairs />
+          <NoData title="No plays yet" />
         ) : (
           <Failure error={pairs.error} onRetry={() => setAttempt((n) => n + 1)} />
         ))}
       {pairs.status === "ready" && <Spreads file={pairs.data} settings={settings} prices={prices} unit={unit} unitName={unitName} />}
-      {items.status === "ready" && <Drops items={items.data} prices={prices} unit={unit} unitName={unitName} store={store} />}
-      {bases.status === "ready" && <Bases bases={bases.data} />}
     </section>
   );
 }
@@ -93,6 +86,7 @@ function Wallet({ settings, onChange }: { settings: PlaySettings; onChange: (s: 
 
 function Spreads({ file, settings, prices, unit, unitName }: { file: PairsFile; settings: PlaySettings; prices: LeaguePrices; unit: Unit; unitName: string }) {
   const spreads = useMemo(() => findSpreads(file, settings), [file, settings]);
+  const phone = useLayout() === "phone";
   const hasBalances = CORES.some(([, field]) => settings.balances[field] > 0);
   const name = (id: string) => file.names[id]?.name ?? id;
   const inUnit = (ex: number) => (unit === EXALTED_UNIT ? ex : convert(prices, ex, EXALTED_UNIT, unit)?.value ?? null);
@@ -103,6 +97,9 @@ function Spreads({ file, settings, prices, unit, unitName }: { file: PairsFile; 
         A spread pays only when both your orders fill. These are past trades: check the live book in game before placing them.
       </p>
       {!hasBalances && <p className="muted">Enter what you hold to see how much to put in each order and what you would gain.</p>}
+      {phone && spreads.length > 0 && (
+        <p className="muted">The percentage is the spread {settings.feePct ? "after" : "before"} the gold fee. Tap one to see its orders.</p>
+      )}
       {spreads.length === 0 ? (
         <p className="status">
           No liquid market has a spread of at least {MIN_MARGIN * 100}%{settings.feePct ? " after the gold fee" : ""} right now.
@@ -126,18 +123,16 @@ function Spreads({ file, settings, prices, unit, unitName }: { file: PairsFile; 
 }
 
 function SpreadCard({ spread: s, name, feePct, gain, unitName }: { spread: Spread; name: (id: string) => string; feePct: number | null; gain: number | null; unitName: string }) {
+  const phone = useLayout() === "phone";
   const percent = (m: number) => `${(m * 100).toFixed(1)}%`;
   const quote = name(s.quote);
-  return (
-    <li className="trip">
-      <header>
-        <strong>
-          {name(s.item)} <span className="muted">in {quote}</span>
-        </strong>
-        <span className="up">
-          {percent(s.spread)} spread before gold fee{feePct ? `, ${percent(s.spreadAfterFee)} after` : ""}
-        </span>
-      </header>
+  const title = (
+    <strong>
+      {name(s.item)} <span className="muted">in {quote}</span>
+    </strong>
+  );
+  const details = (
+    <>
       <ol>
         {s.orders.map((o) => (
           <li key={o.side}>{o.text}</li>
@@ -154,156 +149,37 @@ function SpreadCard({ spread: s, name, feePct, gain, unitName }: { spread: Sprea
         Trades about {formatNumber(s.volumeQuote)} {quote} an hour · average moved {percent(s.drift)} in the last {PLAY_HOURS} hours
       </p>
       {!s.reviewed && <p className="muted">Name not reviewed: derived from the game's internal id, it may differ from the in-game name.</p>}
-    </li>
+    </>
   );
-}
 
-function Drops({ items, prices, unit, unitName, store }: { items: ItemsFile; prices: LeaguePrices; unit: Unit; unitName: string; store: KeyValueStore | null }) {
-  const [minEx, setMinEx] = useState(() => loadDropMin(store));
-  const [copied, setCopied] = useState(false);
-  const drops = useMemo(() => findDrops(items, minEx), [items, minEx]);
-  const divineEx = useMemo(() => {
-    const rates = items.divineRate.filter((r): r is number => r !== null).slice(-3).sort((a, b) => a - b);
-    return rates.length ? rates[rates.length >> 1] : Infinity;
-  }, [items]);
-  const text = dropFilterBlock(drops, divineEx, minEx);
-  const waiting = drops.filter((d) => !d.reviewed).length;
-  const inUnit = (ex: number) => (unit === EXALTED_UNIT ? ex : convert(prices, ex, EXALTED_UNIT, unit)?.value ?? null);
-
-  return (
-    <section className="how" aria-label="Drops worth picking up">
-      <h2>Drops worth picking up</h2>
-      <p className="drop-min">
-        <label>
-          Worth at least
-          <input
-            type="number"
-            inputMode="decimal"
-            min="0"
-            step="any"
-            value={minEx}
-            onChange={(e) => {
-              const value = Number(e.target.value);
-              if (!(value > 0)) return;
-              setMinEx(value);
-              saveDropMin(store, value);
-              setCopied(false);
-            }}
-          />
-          Exalted Orb
-        </label>
-        <span className="muted">and sold {MIN_DROP_UNITS_PER_HOUR}+ an hour</span>
-      </p>
-      {drops.length === 0 ? (
-        <p className="muted">Nothing worth that much trades steadily right now.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Item</th>
-              <th>Price ({unitName})</th>
-              <th>Sold per hour</th>
-            </tr>
-          </thead>
-          <tbody>
-            {drops.slice(0, DROPS_SHOWN).map((d) => (
-              <tr key={d.id}>
-                <th>
-                  {d.name}
-                  {!d.reviewed && <span className="badge" title="Derived from the game's internal id; it may differ from the in-game name">name not reviewed</span>}
-                </th>
-                <td>{formatNumber(inUnit(d.priceEx))}</td>
-                <td>{formatNumber(Math.round(d.unitsPerHour))}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      {drops.length > DROPS_SHOWN && <p className="muted">Showing the {DROPS_SHOWN} most valuable of {drops.length}.</p>}
-      <p>
-        <button
-          type="button"
-          disabled={!text}
-          onClick={() =>
-            navigator.clipboard?.writeText(text).then(
-              () => setCopied(true),
-              () => setCopied(false),
-            )
-          }
-        >
-          Copy loot filter block
-        </button>{" "}
-        <span aria-live="polite" className="muted">
-          {copied ? "Copied. Paste it near the top of your filter." : waiting > 0 ? `${waiting} listed items wait for a reviewed name in src/catalog/names.json and are not in the block.` : ""}
-        </span>
-      </p>
-      {text && (
+  // On a phone the list is scanned first and one spread is opened at a time (spec 13).
+  if (phone) {
+    return (
+      <li className="trip">
         <details>
-          <summary className="muted">Show the block</summary>
-          <pre>{text}</pre>
+          <summary>
+            {title}
+            <span className="up">{percent(feePct ? s.spreadAfterFee : s.spread)}</span>
+            {s.gain !== null && (
+              <span className="muted trip-gain">
+                gain about {formatNumber(s.gain)} {quote}
+              </span>
+            )}
+          </summary>
+          {details}
         </details>
-      )}
-    </section>
-  );
-}
-
-function Bases({ bases }: { bases: PublishedBase[] }) {
-  const [copied, setCopied] = useState(false);
-  if (bases.length === 0) return null;
-  const text = filterBlock(bases);
+      </li>
+    );
+  }
   return (
-    <section className="how" aria-label="Bases to pick up">
-      <h2>Bases to pick up</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Base</th>
-            <th>Slot</th>
-            <th>Item level</th>
-            <th>Tier</th>
-          </tr>
-        </thead>
-        <tbody>
-          {bases.map((b) => (
-            <tr key={b.base} title={b.note}>
-              <th>{b.base}</th>
-              <td>{b.slot}</td>
-              <td>{b.minItemLevel}+</td>
-              <td>{b.tier}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p>
-        <button
-          type="button"
-          onClick={() =>
-            navigator.clipboard?.writeText(text).then(
-              () => setCopied(true),
-              () => setCopied(false),
-            )
-          }
-        >
-          Copy loot filter block
-        </button>{" "}
-        <span aria-live="polite" className="muted">
-          {copied ? "Copied. Paste it near the top of your filter." : "Checked by hand, without live prices."}
+    <li className="trip">
+      <header>
+        {title}
+        <span className="up">
+          {percent(s.spread)} spread before gold fee{feePct ? `, ${percent(s.spreadAfterFee)} after` : ""}
         </span>
-      </p>
-      <details>
-        <summary className="muted">Show the block</summary>
-        <pre>{text}</pre>
-      </details>
-    </section>
-  );
-}
-
-function NoPairs() {
-  return (
-    <div className="status" role="alert">
-      <h2>No plays yet</h2>
-      <p>Bring the data up to date with this command, then reload the page.</p>
-      <pre>npm run refresh</pre>
-    </div>
+      </header>
+      {details}
+    </li>
   );
 }
