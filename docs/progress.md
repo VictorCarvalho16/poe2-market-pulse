@@ -157,6 +157,11 @@ Asked by the author after a review of the page.
 - [x] Real data: Conquerors of Wraeclast, its hardcore league and Early Access list 3 rises and 3 falls each; Standard and Hardcore have nothing that qualifies, so no panel
 - [x] Browser at 375 and 1280 px: no sideways scroll; the panel is 277 px tall on a phone; choosing a currency hidden by a search clears the search and shows its row and chart
 
+### 09 · Comparison bar (2026-12-22)
+
+- [x] Red: UC-09.11 failing, then green: 194 tests, typecheck and build pass
+- [x] Browser at 375 and 1280 px: the bars follow the ranking, no sideways scroll
+
 ## Notes for later specs
 
 - `disagree` flags 11 of 40 currencies in Standard on 2026-12-08 (Regal, Greater Exalted, the Vaal infusers…). If that proves noisy, `DISAGREE_RATIO` in `web/src/domain/rules.ts` is the knob.

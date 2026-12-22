@@ -127,3 +127,9 @@ test("UC-09.3 a mechanic counts what its items traded in both markets", () => {
   prices.currencies[0].tradedEx = prices.hours.map(() => 10_000);
   near(rankMechanics(prices)[0].traded, (24 * 10_000) / DIVINE_EX);
 });
+
+test("UC-09.11 each mechanic has its traded value as a percent of the first one's", () => {
+  const ranked = rankMechanics(market);
+  assert.deepEqual(ranked.map((m) => m.name), ["Abyss", "Essence", "Breach", "Ritual"]);
+  [1080, 600, 480, 360].forEach((traded, i) => near(ranked[i].ofFirst, (traded / 1080) * 100));
+});

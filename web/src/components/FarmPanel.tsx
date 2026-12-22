@@ -37,6 +37,10 @@ function MechanicRow({ mechanic: m }: { mechanic: Mechanic }) {
   return (
     <li>
       <h3>{m.name}</h3>
+      {/* The number is in the line below, so screen readers skip the bar. */}
+      <div className="farm-bar" title={`${m.ofFirst < 1 ? "Under 1" : Math.round(m.ofFirst)}% of the first mechanic's traded value`} aria-hidden>
+        <div style={{ width: `${m.ofFirst}%` }} />
+      </div>
       <p className="farm-stats">
         <span>
           <strong>{formatNumber(m.traded)}</strong> Divine in 24h

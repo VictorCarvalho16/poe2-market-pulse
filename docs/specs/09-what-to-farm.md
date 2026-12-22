@@ -32,6 +32,7 @@ Traded value also grows with the number of players running a mechanic. The panel
 ## The panel
 
 - "What to farm now", above the converter: one row per mechanic, best first, with its 3 top items by traded value, their price and 7-day change.
+- Under each name, a bar shows its traded value as a percent of the first mechanic's (added 2026-12-22).
 - Always in Divine, whatever the display currency, so changing that never reorders the ranking.
 - Low-confidence items carry the same ⚠ badge as the table.
 - Hidden for a league that ended, that has no Divine price, or where no mechanic reached the minimum below.

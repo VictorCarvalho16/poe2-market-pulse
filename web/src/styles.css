@@ -97,6 +97,8 @@ a.badge { text-decoration: underline dotted; }
 .farm ol, .farm ul { list-style: none; margin: 0; padding: 0; }
 .farm ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 10px; margin-top: 8px; }
 .farm ol > li { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
+.farm-bar { height: 6px; margin-block: 4px 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.farm-bar div { min-width: 2px; height: 100%; background: var(--accent); }
 .farm-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 6px; font-size: 0.85rem; }
 .farm ul li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding-block: 2px; font-size: 0.9rem; }
 .farm-name { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }

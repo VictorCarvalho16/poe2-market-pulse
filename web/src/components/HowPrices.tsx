@@ -56,7 +56,7 @@ export function HowPrices({ belowDiv = LOW_CONFIDENCE_BELOW_DIV }: { belowDiv?: 
         </li>
         <li>
           <strong>What to farm now</strong> ranks each map mechanic by the Divine its loot traded in the last 24 hours,
-          always in Divine. It is traded value, not profit per hour: the API has no drop rates, so how fast you can
+          always in Divine. The bar compares it with the first mechanic. It is traded value, not profit per hour: the API has no drop rates, so how fast you can
           farm is unknown. Popular mechanics trade more, simply because more players run them. A mechanic's 7-day
           change is the median of its items' changes weighted by traded value, and "top item" is the share of its
           total that one item makes, so a high share means luck decides the income.

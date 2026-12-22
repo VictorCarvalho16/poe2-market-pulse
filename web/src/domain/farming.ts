@@ -27,6 +27,8 @@ export type Mechanic = {
   change: number | null;
   /** Percent of `traded` that comes from the top item. */
   topShare: number;
+  /** `traded` as a percent of the first mechanic's: how far behind it is. */
+  ofFirst: number;
   items: FarmItem[];
 };
 
@@ -54,8 +56,8 @@ export function rankMechanics(prices: LeaguePrices): Mechanic[] {
     byMechanic.set(row.category, [...(byMechanic.get(row.category) ?? []), item]);
   });
 
-  return [...byMechanic.entries()]
-    .map(([name, items]): Mechanic => {
+  const ranked = [...byMechanic.entries()]
+    .map(([name, items]): Omit<Mechanic, "ofFirst"> => {
       const sorted = items.sort((a, b) => b.traded - a.traded);
       const traded = sorted.reduce((sum, item) => sum + item.traded, 0);
       const steady = sorted.filter((item) => item.change !== null && item.reasons.length === 0);
@@ -69,6 +71,7 @@ export function rankMechanics(prices: LeaguePrices): Mechanic[] {
     })
     .filter((m) => m.traded >= FARM_MIN_DIVINE)
     .sort((a, b) => b.traded - a.traded);
+  return ranked.map((m) => ({ ...m, ofFirst: (m.traded / ranked[0].traded) * 100 }));
 }
 
 /** Price now against the median of up to 3 traded hours near 7 days before the item's latest one. */

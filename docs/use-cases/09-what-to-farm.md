@@ -4,7 +4,7 @@
 
 | Goal | Met when | Cases |
 |------|----------|-------|
-| G1 Choose a mechanic in seconds | the 6 mechanics are ranked by the Divine their loot traded in 24 hours, visible without a click | 1, 2, 3, 4 |
+| G1 Choose a mechanic in seconds | the 6 mechanics are ranked by the Divine their loot traded in 24 hours, visible without a click | 1, 2, 3, 4, 11 |
 | G2 Know what to sell | each ranked mechanic names its top 3 items, with price and 7-day change | 5, 6 |
 | G3 Don't be misled | luck-dependent income, doubtful prices and thin markets are visible, never hidden inside a number | 3, 6, 7, 8 |
 | G4 Nothing else breaks | the price table, chart and converter work with or without the farming file | 2, 9 |
@@ -23,6 +23,7 @@ Actor: a player with 30 to 60 minutes to play.
 | UC-09.5 Top items | a mechanic with more than 3 traded items | the 3 with the most traded value, highest first, each with its price in Divine and its low-confidence reasons |
 | UC-09.6 7-day change | prices now and 7 days ago | an item's change compares the two medians, and is empty when it did not trade around 7 days ago; a mechanic's change is the median of its items' changes weighted by traded value, without items that have no change or a low-confidence price |
 | UC-09.7 Depends on one item | a mechanic | the share of its traded value that comes from its top item |
+| UC-09.11 Distance | ranked mechanics | each has its traded value as a percent of the first one's, drawn as a bar |
 | UC-09.8 No Divine | a league where Divine did not trade | no ranking |
 | UC-09.9 Missing file | `farming.json` absent, unreadable or in another shape | reported as missing data, apart from a failed request |
 | UC-09.10 One command | `npm run refresh` | runs `sync`, then `price`. When some hours failed, `price` still runs with the stored ones, then the missing hours are named and the exit code is 1. When `sync` stops with an error (UC-02.7, UC-02.12), `price` does not run |
