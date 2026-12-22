@@ -16,6 +16,7 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 | 11 | [Plays](specs/11-plays.md) | done, awaiting author's try while playing and review of bases.json | 2026-12-20 |
 | 12 | [Drops](specs/12-drops.md) | done, names filled, awaiting author's try of the filter in game | 2026-12-20 |
 | 13 | [Easier on a phone](specs/13-phone.md) | done, awaiting author's try on a phone | 2026-12-22 |
+| 14 | [What moved in 24h](specs/14-movers.md) | done, awaiting author's review | 2026-12-22 |
 
 Deliveries 07 (AWS) and CI were dropped by the author on 2026-12-22, to keep the project simple and local.
 
@@ -149,6 +150,12 @@ Asked by the author after a review of the page.
 - [x] UC-09.10 changed at the author's word: `price` runs with the stored hours even when some failed, then the missing ones are named and the exit code is 1. The test that expected `price` to be skipped was replaced. An error that stops `sync` still skips `price`
 - [x] Red: 2 tests failing, then green: 187 tests, typecheck and build pass
 - [x] Tried on a copy of the data with two hours removed and a network that always fails: prices rebuilt, both hours named, exit 1
+
+### 14 · What moved in 24h (2026-12-22)
+
+- [x] Red: 5 of 6 tests failing; "Divine never traded" passes against the stub by construction (it expects empty lists). Then green: 193 tests, typecheck and build pass
+- [x] Real data: Conquerors of Wraeclast, its hardcore league and Early Access list 3 rises and 3 falls each; Standard and Hardcore have nothing that qualifies, so no panel
+- [x] Browser at 375 and 1280 px: no sideways scroll; the panel is 277 px tall on a phone; choosing a currency hidden by a search clears the search and shows its row and chart
 
 ## Notes for later specs
 

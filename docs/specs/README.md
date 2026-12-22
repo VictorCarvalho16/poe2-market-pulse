@@ -22,6 +22,7 @@ Done in order. Each one leaves the project working and is reviewed before the ne
 | 11 | [Plays](11-plays.md) | Spreads, balances, bases | know where to place orders and which bases to keep |
 | 12 | [Drops](12-drops.md) | Drops worth picking up, filter block | pick up what sells today |
 | 13 | [Easier on a phone](13-phone.md) | Chart in the list, compact spreads, a Drops tab, the tab in the link | use the page beside the game |
+| 14 | [What moved in 24h](14-movers.md) | Largest trusted rises and falls | see at once what changed since yesterday |
 
 Status is tracked in [progress.md](../progress.md).
 

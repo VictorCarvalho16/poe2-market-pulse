@@ -12,6 +12,7 @@ import { FarmPanel } from "./FarmPanel.tsx";
 import { Detail } from "./Detail.tsx";
 import { Drops } from "./Drops.tsx";
 import { HowPrices } from "./HowPrices.tsx";
+import { MoversPanel } from "./MoversPanel.tsx";
 import { Plays } from "./Plays.tsx";
 import { PriceTable, type Sort } from "./PriceTable.tsx";
 import { Failure, Loading } from "./Status.tsx";
@@ -88,6 +89,21 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
   const onSort = (key: SortKey) =>
     setSort((s) => ({ key, direction: s?.key === key && s.direction === "desc" ? "asc" : s?.key === key ? "desc" : key === "name" ? "asc" : "desc" }));
 
+  const showChart = (item: string, open = true) => {
+    // Rendered before scrolling: closing the chart of a row above moves the tapped one.
+    flushSync(() => {
+      setChartOpen(open);
+      change({ item });
+      // The movers panel can name a currency that the search or category hides.
+      if (!shown.some((r) => r.slug === item)) {
+        setQuery("");
+        setCategory("");
+      }
+    });
+    document.querySelector(".detail")?.scrollIntoView({ block: "nearest" });
+    if (layout === "phone") document.querySelector("tr.selected")?.scrollIntoView({ block: "nearest" });
+  };
+
   const chart = data && selected && (
     <Detail key="chart" row={selected} prices={data} unit={unit} unitName={unitName} range={view.range} onRange={(range) => change({ range })} />
   );
@@ -118,15 +134,7 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
           favourites={favourites}
           onFavourite={toggleFavourite}
           detail={layout === "phone" ? (chartOpen ? chart : null) : undefined}
-          onSelect={(item) => {
-            // Rendered before scrolling: closing the chart of a row above moves the tapped one.
-            flushSync(() => {
-              setChartOpen(item !== selected.slug || !chartOpen);
-              change({ item });
-            });
-            document.querySelector(".detail")?.scrollIntoView({ block: "nearest" });
-            if (layout === "phone") document.querySelector("tr.selected")?.scrollIntoView({ block: "nearest" });
-          }}
+          onSelect={(item) => showChart(item, item !== selected.slug || !chartOpen)}
         />
       ) : (
         <p className="status">No currency matches the search and category.</p>
@@ -200,6 +208,9 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
       )}
       {tab === "prices" && (
         <>
+          {data && selected && !isInactive(league, leagues) && (
+            <MoversPanel prices={data} unit={unit} unitName={unitName} onSelect={showChart} />
+          )}
           {data && selected && !isInactive(league, leagues) && <FarmPanel key={view.league} league={view.league} get={get} />}
           {/* On a phone the chart opens under the tapped row, inside the list (spec 13). */}
           {layout === "phone" && [converter, listing]}

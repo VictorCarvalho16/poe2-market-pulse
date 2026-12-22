@@ -4,7 +4,7 @@ import type { LeaguePrices } from "../../../src/pricing/types.ts";
 import type { Unit } from "./rows.ts";
 
 export const EXALTED_UNIT: Unit = "exalted-orb";
-const DIVINE_UNIT: Unit = "divine-orb";
+export const DIVINE_UNIT: Unit = "divine-orb";
 
 /** Offered first, in this order; the rest follow in catalog order. */
 const USUAL: [Unit, string][] = [

@@ -1,6 +1,6 @@
 import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { LOW_CONFIDENCE_BELOW_DIV, MARKET_DAYS } from "../../../src/pricing/hour.ts";
-import { DISAGREE_RATIO, PRICE_HOURS, PRICE_WINDOW_HOURS } from "../domain/rules.ts";
+import { DISAGREE_RATIO, MOVER_MIN_CHANGE, MOVER_MIN_DIVINE, PRICE_HOURS, PRICE_WINDOW_HOURS } from "../domain/rules.ts";
 
 const ID = "how-prices";
 
@@ -48,6 +48,11 @@ export function HowPrices({ belowDiv = LOW_CONFIDENCE_BELOW_DIV }: { belowDiv?: 
           <strong>⚠ Low confidence</strong> means less than {belowDiv} Divine's worth traded across those hours, or
           fewer than {PRICE_HOURS} hours traded, or those hours disagree by more than {DISAGREE_RATIO}×. In a league
           where Divine never traded, volume can't be judged, and the badge says so.
+        </li>
+        <li>
+          <strong>What moved in 24h</strong> lists the largest 24h changes of {MOVER_MIN_CHANGE}% or more, among
+          currencies that traded at least {MOVER_MIN_DIVINE} Divine in 24 hours and whose price has no low-confidence
+          warning.
         </li>
         <li>
           <strong>What to farm now</strong> ranks each map mechanic by the Divine its loot traded in the last 24 hours,

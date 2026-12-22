@@ -38,6 +38,8 @@ button:disabled { cursor: not-allowed; opacity: 0.4; }
 .toggle [aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 
 .detail { margin-block: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+/* The legend grows a little after the page scrolls to the chart. */
+.detail { scroll-margin-bottom: 20px; }
 .detail header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
 .price strong { font-size: 1.8rem; }
@@ -82,6 +84,13 @@ a.badge { text-decoration: underline dotted; }
 .converter select { min-width: 0; max-width: 100%; }
 .converter output { flex-basis: 100%; }
 .converter output strong { font-size: 1.2rem; }
+.movers { margin-block: 12px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.movers p { margin: 4px 0; }
+.movers h3 { margin: 6px 0 0; font-size: 0.85rem; font-weight: normal; color: var(--muted); }
+.movers ul { list-style: none; margin: 0; padding: 0; }
+.movers-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; max-width: 46rem; }
+.movers button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; width: 100%; padding: 6px 0; border: 0; background: none; text-align: left; }
+.movers button:hover span:first-child { text-decoration: underline; }
 .farm { margin-block: 12px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 .farm h2 { margin: 0 0 4px; font-size: 1.1rem; }
 .farm h3 { margin: 0; font-size: 1rem; }
@@ -98,8 +107,8 @@ tbody th:has(.star) { padding-block: 2px; }
 .detail-row { cursor: auto; }
 .detail-row:hover { background: none; }
 .detail-row td { padding: 0 0 8px; text-align: left; }
-/* The chart must follow the table's width, not set it. The legend grows a little after the scroll. */
-.detail-row .detail { margin-block: 4px; contain: inline-size; scroll-margin-bottom: 20px; }
+/* The chart must follow the table's width, not set it. */
+.detail-row .detail { margin-block: 4px; contain: inline-size; }
 .star[aria-pressed="true"] { color: var(--accent); }
 .column-title { color: var(--muted); font-size: 0.85rem; font-weight: normal; }
 .trend svg { display: block; margin-left: auto; }

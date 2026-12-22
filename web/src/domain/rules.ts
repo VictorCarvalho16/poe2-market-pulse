@@ -23,6 +23,14 @@ export const FARM_MIN_DIVINE = 100;
 /** Each ranked mechanic names this many items, the ones with the most traded value. */
 export const FARM_TOP_ITEMS = 3;
 
+// What moved in 24h (spec 14).
+/** A currency is listed only when it traded at least this many Divine in 24 hours… */
+export const MOVER_MIN_DIVINE = 100;
+/** …and its price moved at least this much, in percent. */
+export const MOVER_MIN_CHANGE = 5;
+/** Rises and falls listed, each. */
+export const MOVERS_SHOWN = 3;
+
 // Plays (spec 11).
 
 /** A spread is hidden when it is narrower than this, after the gold fee. */
