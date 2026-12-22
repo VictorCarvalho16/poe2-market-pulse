@@ -81,7 +81,7 @@ function publishItems(series: LeaguePrices<CurrencySeries>, catalog: CatalogEntr
       .map((c) => {
         const { name, reviewed } = nameFor(c.id, catalog, names);
         const category = catalog.find((e) => e.id === c.id)?.category ?? (reviewed ? "Other" : "Unreviewed");
-        return { id: c.id, name, category, reviewed, priceEx: last(c.priceEx), volumeEx: last(c.volumeEx) };
+        return { id: c.id, name, category, reviewed, priceEx: last(c.priceEx), volumeEx: last(c.volumeEx), tradedEx: last(c.tradedEx) };
       })
       .filter((c) => c.priceEx.some((p) => p !== null)),
   };

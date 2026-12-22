@@ -25,6 +25,7 @@ function league(length: number, currencies: Record<string, Partial<PublishedSeri
       category: "Core",
       priceEx: hours.map(() => null),
       volumeEx: hours.map(() => null),
+      tradedEx: hours.map(() => null),
       ...values,
     })),
   };

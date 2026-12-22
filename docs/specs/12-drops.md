@@ -13,7 +13,7 @@ Gear bases are not traded there. The only source of what builds use is poe.ninja
 ## Solution
 
 - **Pricing publishes every priced item.** Next to `prices.json` (the catalog), `items.json` holds every item that has an Exalted price, for the last 6 hours, in the same shape, each marked reviewed or not.
-- **Reviewed names.** `src/catalog/names.json` maps item ids to their in-game names, written by the author. An item is reviewed when it is in the catalog or in that file; other names are derived (spec 11) and stay out of the filter, since a filter needs the exact name.
+- **Reviewed names.** `src/catalog/names.json` maps item ids to their in-game names. On 2026-12-22 it was filled for all 648 traded items outside the catalog from `Metadata/Items/<id>` in `base_items.min.json` at repoe-fork.github.io/poe2, the source of [spec 04](04-catalog.md#name-accuracy); all 103 names the project already had agree with it. New items are added by the author. An item is reviewed when it is in the catalog or in that file; other names are derived (spec 11) and stay out of the filter, since a filter needs the exact name.
 - **A "Drops worth picking up" section** in the Plays tab lists items worth at least the chosen value (1 Exalted by default) that trade steadily, most valuable first, with a button that copies the filter block.
 
 ## Decisions (2026-12-20)

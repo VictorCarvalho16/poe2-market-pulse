@@ -16,7 +16,7 @@ export function deriveName(id: string): string {
     .replace(/(\d)([A-Za-z])/g, "$1 $2");
 }
 
-/** In-game names the author wrote for items outside the catalog (spec 12). */
+/** In-game names of items outside the catalog, read by id from repoe-fork.github.io/poe2 (spec 12). */
 export function loadNames(): Record<string, string> {
   return reviewed as Record<string, string>;
 }

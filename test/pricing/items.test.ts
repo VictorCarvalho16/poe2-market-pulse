@@ -43,15 +43,15 @@ test("UC-12.1 every priced item is published, named and marked reviewed or not",
   const items = await itemsOf(t, { [T0]: [divineExalted, chaosExalted, runeExalted, omenExalted] }, { [RUNE]: "Test Rune" });
   const byId = (id: string) => items.currencies.find((c) => c.id === id);
 
-  assert.deepEqual(byId(CHAOS), { id: CHAOS, name: "Chaos Orb", category: "Core", reviewed: true, priceEx: [15759 / 473], volumeEx: [15759] });
-  assert.deepEqual(byId(RUNE), { id: RUNE, name: "Test Rune", category: "Other", reviewed: true, priceEx: [10], volumeEx: [100] });
+  assert.deepEqual(byId(CHAOS), { id: CHAOS, name: "Chaos Orb", category: "Core", reviewed: true, priceEx: [15759 / 473], volumeEx: [15759], tradedEx: [15759] });
+  assert.deepEqual(byId(RUNE), { id: RUNE, name: "Test Rune", category: "Other", reviewed: true, priceEx: [10], volumeEx: [100], tradedEx: [100] });
   assert.deepEqual(byId(OMEN), {
     id: OMEN,
     name: "Omen On Abyss Reroll Options",
     category: "Unreviewed",
     reviewed: false,
     priceEx: [600],
-    volumeEx: [1200],
+    volumeEx: [1200], tradedEx: [1200],
   });
   assert.ok(byId(DIVINE) && byId(EXALTED));
 });

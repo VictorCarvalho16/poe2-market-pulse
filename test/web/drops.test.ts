@@ -15,7 +15,8 @@ type Hourly = (number | null)[];
 /** Price in Exalted and units traded in each of 3 hours. */
 function item(name: string, price: number | Hourly, units: number, reviewed = true, id = `id/${name}`): PublishedItem {
   const prices = Array.isArray(price) ? price : [price, price, price];
-  return { id, name, category: "Core", reviewed, priceEx: prices, volumeEx: prices.map((p) => (p === null ? null : p * units)) };
+  const volumeEx = prices.map((p) => (p === null ? null : p * units));
+  return { id, name, category: "Core", reviewed, priceEx: prices, volumeEx, tradedEx: volumeEx };
 }
 
 const items: ItemsFile = {

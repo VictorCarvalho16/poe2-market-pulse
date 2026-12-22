@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { loadCatalog } from "../../src/catalog/catalog.ts";
+import { loadCatalog, loadFarming } from "../../src/catalog/catalog.ts";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -57,4 +57,10 @@ test("UC-12.6 an invalid names.json stops price", async (t) => {
   t.after(() => rm(dir, { recursive: true, force: true }));
   await new FileStorage(dir).putRawHour(1795773600, JSON.stringify({ next_change_id: 1795777200, markets: [divineExalted] }));
   await assert.rejects(buildPrices({ dataDir: dir, names: { Foo: "A" } }), /invalid names\.json:\nid "Foo" is not under Metadata\//);
+});
+
+test("UC-12.6 the repository names are the in-game ones and agree with the farming list", () => {
+  const names = loadNames();
+  assert.equal(names["Metadata/Items/Currency/OmenOnDeathPreventExpLoss"], "Omen of Amelioration");
+  for (const { id, name } of loadFarming()) assert.equal(names[id], name, id);
 });

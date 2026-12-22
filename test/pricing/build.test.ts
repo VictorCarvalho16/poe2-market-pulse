@@ -82,7 +82,7 @@ test("UC-06.10 league files publish the Divine threshold and no range", async (t
   assert.equal(prices.lowConfidenceBelowDiv, 1);
   assert.equal("lowConfidenceBelowEx" in prices, false);
   for (const currency of prices.currencies) {
-    assert.deepEqual(Object.keys(currency).sort(), ["category", "id", "name", "priceEx", "volumeEx"]);
+    assert.deepEqual(Object.keys(currency).sort(), ["category", "id", "name", "priceEx", "tradedEx", "volumeEx"]);
   }
 });
 

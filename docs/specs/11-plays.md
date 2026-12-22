@@ -132,7 +132,7 @@ Show # poe2-market-pulse: <tier> bases
 
 One block per tier and `minItemLevel`: top tier first, higher item level first within a tier. The good tier uses `SetFontSize 40` and `SetBorderColor 200 200 200`. Only bases that drop plain and that the author has checked in game go in the list. Absent Amulet was listed first from a guide and removed on 2026-12-20: it comes from a league mechanic and cannot be found as a plain base.
 
-**Display.** The tab reuses the league select and display currency. Balances and the fee are three number fields and one optional field above the list, kept in `localStorage` (as favourites are). A banner above the list: "Based on trades up to <hour> (<n> hours ago). A spread pays only when both your orders fill. Check the live book in game before placing them." Each spread shows the volume traded per hour and the drift.
+**Display.** The tab reuses the league select and display currency. Balances and the fee are three number fields and one optional field above the list, kept in `localStorage` (as favourites are). A line above the list: "A spread pays only when both your orders fill. These are past trades: check the live book in game before placing them." The age of the data is in the page's own banner Each spread shows the volume traded per hour and the drift.
 
 ## Testing
 

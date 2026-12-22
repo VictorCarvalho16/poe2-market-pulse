@@ -20,7 +20,7 @@ Actor: a player with the Plays tab open beside the game.
 | UC-12.3 Sells | an item that is `thin`, `disagree`, priced on 1 hour, or under 10 units an hour | it is not listed; the others come most valuable first, with their units per hour |
 | UC-12.4 Filter block | listed drops, some worth 1 Divine or more, some unreviewed | a Divine block then an Exalted block, reviewed names only, each once; an empty group gives no block; nothing reviewed gives an empty text |
 | UC-12.5 Minimum kept | a minimum entered | it is read back on the next visit; unreadable storage gives 1 Exalted and no error |
-| UC-12.6 Names file | `names.json` | an empty name, an id outside `Metadata/`, a name used twice or a name already in the catalog is reported in words and stops `price`; a valid entry makes the item reviewed with that name |
+| UC-12.6 Names file | `names.json` | an empty name, an id outside `Metadata/`, a name used twice or a name already in the catalog is reported in words and stops `price`; a valid entry makes the item reviewed with that name; the repository file agrees with `farming.json` on every item in both |
 | UC-12.7 Names to write | `names todo` on a league's `items.json` | the unreviewed items worth at least the minimum (1 Exalted) over at least 2 traded hours, most valuable first, up to the limit (30), each with its derived name, price and a `"<id>": "",` line to paste into `names.json` |
 
 Display only, checked in a browser at 375 px: the minimum field, the drops table, "name not reviewed", the copy button and the count of items waiting for a name.

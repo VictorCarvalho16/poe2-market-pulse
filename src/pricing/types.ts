@@ -9,7 +9,10 @@ export type HourPrice = {
 export type CurrencySeries = {
   id: string;
   priceEx: (number | null)[];
+  /** Value traded in the market behind the price, in Exalted: what the price rests on. */
   volumeEx: (number | null)[];
+  /** Value traded against Exalted and Divine together, in Exalted: how much the currency trades. */
+  tradedEx: (number | null)[];
 };
 
 export type PublishedSeries = CurrencySeries & { name: string; category: string };

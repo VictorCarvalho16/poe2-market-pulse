@@ -20,14 +20,14 @@ export async function loadLeagues(get: Get): Promise<LeagueEntry[]> {
 
 export async function loadPrices(get: Get, slug: string): Promise<LeaguePrices> {
   const prices = await readJson<LeaguePrices>(get, `/${slug}/prices.json`);
-  if (typeof prices.lowConfidenceBelowDiv !== "number") throw new MissingData(`${slug}/prices.json is out of date`);
+  if (typeof prices.lowConfidenceBelowDiv !== "number" || lacksTraded(prices)) throw new MissingData(`${slug}/prices.json is out of date`);
   return prices;
 }
 
 /** The farming items of one league, in the shape of `prices.json`. */
 export async function loadFarming(get: Get, slug: string): Promise<LeaguePrices> {
   const farming = await readJson<LeaguePrices | null>(get, `/${slug}/farming.json`);
-  if (!farming || typeof farming.lowConfidenceBelowDiv !== "number" || !Array.isArray(farming.currencies)) {
+  if (!farming || typeof farming.lowConfidenceBelowDiv !== "number" || !Array.isArray(farming.currencies) || lacksTraded(farming)) {
     throw new MissingData(`${slug}/farming.json is missing or out of date`);
   }
   return farming;
@@ -45,6 +45,11 @@ export function loadItems(get: Get, slug: string): Promise<ItemsFile> {
 
 export function loadBases(get: Get): Promise<PublishedBase[]> {
   return readJson<PublishedBase[]>(get, "/bases.json");
+}
+
+/** Written before both markets were counted: the page would have no 24h volume. */
+function lacksTraded({ currencies }: LeaguePrices): boolean {
+  return currencies?.some((c) => !Array.isArray(c.tradedEx)) ?? false;
 }
 
 async function readJson<T>(get: Get, url: string): Promise<T> {

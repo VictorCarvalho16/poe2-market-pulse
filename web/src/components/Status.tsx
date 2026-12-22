@@ -9,13 +9,8 @@ export function Failure({ error, onRetry }: { error: Error; onRetry: () => void 
     return (
       <div className="status" role="alert">
         <h2>No prices yet</h2>
-        <p>Prices update every hour. Please check back soon.</p>
-        {import.meta.env.DEV && (
-          <>
-            <p className="muted">Development build: download the data and build the prices with one command, then reload.</p>
-            <pre>npm run refresh</pre>
-          </>
-        )}
+        <p>Download the data and build the prices with this command, then reload the page.</p>
+        <pre>npm run refresh</pre>
       </div>
     );
   }

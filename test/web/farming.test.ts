@@ -36,6 +36,7 @@ function league(items: Record<string, Spec>, divineRate: number | null = DIVINE_
       priceEx: hours.map((_, i) => (i in (s.price ?? {}) ? s.price![i] : i <= 40 ? s.before : s.now)),
       // Hours 176..199 are the last 24 hours.
       volumeEx: hours.map((_, i) => (i >= 176 ? s.volume : (s.oldVolume ?? s.volume))),
+      tradedEx: hours.map((_, i) => (i >= 176 ? s.volume : (s.oldVolume ?? s.volume))),
     })),
   };
 }
@@ -119,4 +120,10 @@ test("UC-09.8 no ranking when Divine did not trade", () => {
   const items = { A1: { mechanic: "Abyss", before: 100, now: 150, volume: 5000 } };
   assert.deepEqual(rankMechanics(league(items, null)), []);
   assert.equal(rankMechanics(league(items)).length, 1);
+});
+
+test("UC-09.3 a mechanic counts what its items traded in both markets", () => {
+  const prices = league({ B: { mechanic: "Breach", before: 100, now: 100, volume: 5000 } });
+  prices.currencies[0].tradedEx = prices.hours.map(() => 10_000);
+  near(rankMechanics(prices)[0].traded, (24 * 10_000) / DIVINE_EX);
 });

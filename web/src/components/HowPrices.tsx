@@ -41,6 +41,10 @@ export function HowPrices({ belowDiv = LOW_CONFIDENCE_BELOW_DIV }: { belowDiv?: 
           <strong>24h low–high</strong> is the range of hourly prices, not single trades.
         </li>
         <li>
+          <strong>24h volume</strong> adds what traded against Exalted and against Divine. Trades against other
+          currencies are not counted.
+        </li>
+        <li>
           <strong>⚠ Low confidence</strong> means less than {belowDiv} Divine's worth traded across those hours, or
           fewer than {PRICE_HOURS} hours traded, or those hours disagree by more than {DISAGREE_RATIO}×. In a league
           where Divine never traded, volume can't be judged, and the badge says so.

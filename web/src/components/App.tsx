@@ -170,13 +170,7 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
 
       {delayed !== null && (
         <p className="warning" role="status">
-          Prices last updated {delayed}h ago. The hourly update may be delayed.
-          {import.meta.env.DEV && (
-            <>
-              {" "}
-              Development build: run <code>npm run refresh</code>, then reload.
-            </>
-          )}
+          This data is {delayed}h old. Run <code>npm run refresh</code>, then reload the page.
         </p>
       )}
       {isInactive(league, leagues) && (

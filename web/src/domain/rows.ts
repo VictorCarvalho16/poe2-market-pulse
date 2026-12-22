@@ -63,7 +63,7 @@ export function toRows(prices: LeaguePrices, unit: Unit): Row[] {
     const price = median(used.flatMap((i) => (values[i] === null ? [] : [values[i]!])));
 
     const day = values.flatMap((v, i) => (v !== null && lastDay(i) ? [v] : []));
-    const volumes = inUnit(c.volumeEx, rates, unit).filter((v, i): v is number => v !== null && lastDay(i));
+    const volumes = inUnit(c.tradedEx, rates, unit).filter((v, i): v is number => v !== null && lastDay(i));
 
     return {
       id: c.id,

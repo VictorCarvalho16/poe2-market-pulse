@@ -70,3 +70,15 @@ test("UC-03.13 units decide, not value: the dearer market does not win for being
   const chaos = chaosSeries([T0], [[T0, [inExalted(600), inDivine(800)]]]);
   assert.deepEqual(chaos.priceEx, [1]);
 });
+
+test("UC-03.14 the traded value adds both markets, even in an hour without a price", () => {
+  const hours = [T0, T0 + H, T0 + 2 * H];
+  const chaos = chaosSeries(hours, [
+    [hours[0], [inExalted(1000), inDivine(200)]],
+    [hours[1], [inDivine(200)]],
+    [hours[2], []],
+  ]);
+  assert.deepEqual(chaos.priceEx, [1, null, null]);
+  assert.deepEqual(chaos.volumeEx, [1000, null, null]);
+  assert.deepEqual(chaos.tradedEx, [1200, 200, null]);
+});

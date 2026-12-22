@@ -93,19 +93,15 @@ function Wallet({ settings, onChange }: { settings: PlaySettings; onChange: (s: 
 
 function Spreads({ file, settings, prices, unit, unitName }: { file: PairsFile; settings: PlaySettings; prices: LeaguePrices; unit: Unit; unitName: string }) {
   const spreads = useMemo(() => findSpreads(file, settings), [file, settings]);
-  const newest = file.hours.at(-1);
   const hasBalances = CORES.some(([, field]) => settings.balances[field] > 0);
   const name = (id: string) => file.names[id]?.name ?? id;
   const inUnit = (ex: number) => (unit === EXALTED_UNIT ? ex : convert(prices, ex, EXALTED_UNIT, unit)?.value ?? null);
 
   return (
     <>
-      {newest !== undefined && (
-        <p className="warning" role="status">
-          Based on trades up to {formatTime(newest + 3600)} ({Math.max(0, Math.floor((Date.now() / 1000 - newest - 3600) / 3600))}h ago). A spread pays only
-          when both your orders fill. Check the live book in game before placing them.
-        </p>
-      )}
+      <p className="muted">
+        A spread pays only when both your orders fill. These are past trades: check the live book in game before placing them.
+      </p>
       {!hasBalances && <p className="muted">Enter what you hold to see how much to put in each order and what you would gain.</p>}
       {spreads.length === 0 ? (
         <p className="status">
@@ -306,17 +302,8 @@ function NoPairs() {
   return (
     <div className="status" role="alert">
       <h2>No plays yet</h2>
-      <p>Plays update with the prices. Please check back soon.</p>
-      {import.meta.env.DEV && (
-        <>
-          <p className="muted">Development build: bring the data up to date, then reload.</p>
-          <pre>npm run refresh</pre>
-        </>
-      )}
+      <p>Bring the data up to date with this command, then reload the page.</p>
+      <pre>npm run refresh</pre>
     </div>
   );
-}
-
-function formatTime(unixSeconds: number): string {
-  return new Date(unixSeconds * 1000).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 }

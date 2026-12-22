@@ -7,7 +7,7 @@ import { namesTodo } from "../../src/pricing/names-todo.ts";
 import type { ItemsFile, PublishedItem } from "../../src/pricing/types.ts";
 
 function item(name: string, prices: (number | null)[], reviewed = false): PublishedItem {
-  return { id: `Metadata/${name.replace(/ /g, "")}`, name, category: reviewed ? "Core" : "Unreviewed", reviewed, priceEx: prices, volumeEx: prices };
+  return { id: `Metadata/${name.replace(/ /g, "")}`, name, category: reviewed ? "Core" : "Unreviewed", reviewed, priceEx: prices, volumeEx: prices, tradedEx: prices };
 }
 
 const items: ItemsFile = {

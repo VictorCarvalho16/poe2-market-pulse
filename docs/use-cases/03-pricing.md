@@ -29,5 +29,6 @@ Actor: a player who has run `sync`.
 | UC-03.11 Rebuild | `price` run again | same result apart from `updatedAt`; leftovers of old runs are removed |
 | UC-03.12 Command line | no data, or a damaged file | the message says what to do, or which file is broken |
 | UC-03.13 One market per currency | over the series, the larger market changes from hour to hour | every hour is priced in the same market: the one that traded more units over the 7 days up to the league's newest hour, or over the whole series if it traded in neither during those days. An hour without trade in that market is empty |
+| UC-03.14 Traded value | a currency traded against both Exalted and Divine | each hour also publishes `tradedEx`, the value traded in both markets in Exalted, even when the hour has no price |
 
 The Divine view and the 24h change are computed by the page, so their cases belong to spec 05.

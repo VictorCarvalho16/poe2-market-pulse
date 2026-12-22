@@ -14,14 +14,18 @@ export function buildSeries(hours: number[], marketsByHour: Map<number, Market[]
   const newest = Math.max(...marketsByHour.keys());
   const isRecent = hours.map((id) => id > newest - MARKET_DAYS * 24 * HOUR_SECONDS);
 
-  const series = (id: string, values: (HourPrice | undefined)[]): CurrencySeries => ({
+  const series = (id: string, values: (HourPrice | undefined)[], quotes: (Quotes | undefined)[]): CurrencySeries => ({
     id,
     priceEx: values.map((v) => v?.priceEx ?? null),
     volumeEx: values.map((v) => v?.volumeEx ?? null),
+    tradedEx: quotes.map((quote) => (quote ? tradedIn(quote) : null)),
   });
-  const exalted = series(EXALTED, quoted.map((hour) => (hour ? { priceEx: 1, volumeEx: null } : undefined)));
+  const exalted = series(EXALTED, quoted.map((hour) => (hour ? { priceEx: 1, volumeEx: null } : undefined)), hours.map(() => undefined));
   const ids = new Set(quoted.flatMap((hour) => (hour ? [...hour.quotes.keys()] : [])));
-  const others = [...ids].map((id) => series(id, inOneMarket(quoted.map((hour) => hour?.quotes.get(id)), isRecent)));
+  const others = [...ids].map((id) => {
+    const quotes = quoted.map((hour) => hour?.quotes.get(id));
+    return series(id, inOneMarket(quotes, isRecent), quotes);
+  });
 
   return {
     updatedAt,
@@ -41,4 +45,9 @@ function inOneMarket(quotes: (Quotes | undefined)[], isRecent: boolean[]): (Hour
   const recent = traded(quotes.filter((_, i) => isRecent[i]));
   const market = largerMarket(recent.length > 0 ? recent : traded(quotes));
   return quotes.map((quote) => quote?.[market]);
+}
+
+/** Value traded in both markets of one hour, in Exalted. */
+function tradedIn(quote: Quotes): number {
+  return Object.values(quote).reduce((sum, price) => sum + (price.volumeEx ?? 0), 0);
 }

@@ -14,7 +14,7 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 | 09 | [What to farm](specs/09-what-to-farm.md) | 09.1, 09.3, 09.4, 09.5 and 09.6 implemented; issue 2 researched from guides ([09-item-mechanics](research/09-item-mechanics.md)): 55 of 63 confirmed, 8 still need a person in game | |
 | 10 | [Side by side](specs/10-side-by-side.md) | implemented, awaiting author's review | |
 | 11 | [Plays](specs/11-plays.md) | done, awaiting author's try while playing and review of bases.json | 2026-12-20 |
-| 12 | [Drops](specs/12-drops.md) | done, awaiting author's names for the filter | 2026-12-20 |
+| 12 | [Drops](specs/12-drops.md) | done, names filled, awaiting author's try of the filter in game | 2026-12-20 |
 
 Deliveries 07 (AWS) and CI were dropped by the author on 2026-12-22, to keep the project simple and local.
 
@@ -25,7 +25,7 @@ Deliveries 07 (AWS) and CI were dropped by the author on 2026-12-22, to keep the
 - 05: try the page on your own screen and phone.
 - 08: try the converter, row trends and favourites while playing.
 - 09: once the farming list exists, confirm in game which mechanic drops each item ([issue 2](https://github.com/VictorCarvalho16/poe2-market-pulse/issues/2)).
-- 12: add in-game names to `src/catalog/names.json` for the drops you want in the filter (371 of 404 listed drops have derived names); `node src/cli.ts names todo` lists them, most valuable first.
+- 12: paste the drops filter block into the game once: it now holds hundreds of names, including gem names with a level such as "Uncut Skill Gem (Level 8)", which nobody has tried in a filter.
 - 11: try the Plays tab while playing (do the first suggested spreads fill?), and add bases to `src/catalog/bases.json` after checking them in game.
 
 ## Log
@@ -125,6 +125,16 @@ Display only, so no new unit tests: the existing 133 pass, typecheck and build p
 - [x] Green: all tests, typecheck and build pass
 - [x] Real data, Conquerors of Wraeclast: 13 of 38 currencies had changed market within 24 hours; none does now. The market is chosen from 7 days and not from the whole series: with 14 days, 13 more items in Standard lost their current price
 - [x] `sync`, `refresh` and `price` default to 8 days, the least the 7-day numbers need; the chart lost its 14d range. `--days` still takes more
+
+### 03, 06, 11 and 12 · Clearer numbers, warnings and names (2026-12-22)
+
+Asked by the author after a review of the page.
+
+- [x] Red: 5 tests failing (UC-03.14, 06.3, 06.10, 09.3, 12.6), then green: 183 tests, typecheck and build pass. The published-shape tests of UC-06.10 and 12.1 now expect `tradedEx`
+- [x] 24h volume and the farming ranking count what traded against Exalted and Divine together. Real data, Conquerors of Wraeclast: Essence 15,948 to 27,148 Divine, Expedition 43,488 to 59,638; same ranking, and every price and warning unchanged
+- [x] Old data names its age and the command, once per page; the Plays tab no longer repeats it
+- [x] All 648 traded items outside the catalog have their in-game name; no derived name is left in Plays or Drops
+- [x] Browser at 1280 and 375 px: no sideways scroll, no console errors, no banner on fresh data, the banner on data made 20 hours old
 
 ## Notes for later specs
 

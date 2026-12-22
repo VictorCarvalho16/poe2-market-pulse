@@ -63,7 +63,7 @@ The page works locally, but it is not ready for visitors:
 
 **24h change.** Anchor at the newest hour used for the price, minus 24 hours. Take up to 3 traded hours nearest to that point, within ±3 hours, and use their median. Change = (price − earlier) / earlier, as a percentage. Empty when either side is missing.
 
-**24h low–high.** Min and max of the hourly prices in the 24 hours up to the league's newest hour, in the displayed currency. 24h volume is unchanged (sum over the same 24 hours).
+**24h low–high.** Min and max of the hourly prices in the 24 hours up to the league's newest hour, in the displayed currency. 24h volume is the sum over the same 24 hours of what traded against Exalted and Divine together (since 2026-12-22; before, only the market behind the price).
 
 **Low confidence.** A row carries a list of reasons instead of a true/false flag:
 
@@ -80,7 +80,7 @@ The Divine rate used for `thin` is the Divine price computed the same way (media
 
 | Scope | Condition | Shown as |
 |-------|-----------|----------|
-| Site | the newest hour across all leagues ended more than 3 hours ago | banner: "Prices last updated 5h ago. The hourly update may be delayed." |
+| Site | the newest hour across all leagues ended more than 3 hours ago | banner: "This data is 5h old. Run `npm run refresh`, then reload the page." (Changed 2026-12-22: nothing updates on its own.) |
 | League | no market in the last 24 hours | listed under "Ended or inactive" in the selector; banner: "No trades since 7 Dec, 21:00. This league may have ended." |
 | Row | age above 3 hours | "⏱ Nh old" badge |
 
@@ -88,7 +88,7 @@ The Divine rate used for `thin` is the Divine price computed the same way (media
 
 **Published JSON.** The league file loses `lowEx` and `highEx` per currency, and `lowConfidenceBelowEx` becomes `lowConfidenceBelowDiv`. `HourPrice` and `CurrencySeries` lose the range fields. The league index keeps `markets` per league and gains the newest hour in which the league traded, so the page can tell inactive leagues apart without loading their files.
 
-**Messages.** "No prices yet" says prices update every hour. A failed request names the problem and offers "Try again". Commands are shown only when the page runs in a development build.
+**Messages.** "No prices yet" names the command that builds them. A failed request names the problem and offers "Try again". Since 2026-12-22 commands are always shown, because the page only runs on the player's own machine.
 
 **Panel.** A `<details>` section under the table, above the footer, closed by default and opened when the URL fragment is `#how-prices`. The low-confidence badge and the low–high column header link to it. Its limits are read from the same constants as the domain code. Agreed wording:
 

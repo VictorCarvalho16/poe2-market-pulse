@@ -67,3 +67,9 @@ test("UC-09.9 a failed request is not missing data", async () => {
   };
   await assert.rejects(loadFarming(offline, "standard"), Unreachable);
 });
+
+test("UC-06.10 files published before the traded value count as missing", async () => {
+  const old = '{"hours":[1],"lowConfidenceBelowDiv":1,"divineRate":[null],"currencies":[{"id":"a","priceEx":[1],"volumeEx":[1]}]}';
+  await assert.rejects(loadPrices(reply(old), "standard"), MissingData);
+  await assert.rejects(loadFarming(reply(old), "standard"), MissingData);
+});

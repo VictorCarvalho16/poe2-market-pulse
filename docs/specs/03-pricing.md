@@ -34,10 +34,10 @@ Computed by the page (spec 05) from the published series:
 data/public/leagues.json                 [{ slug, name, markets, lastTradedHour }], busiest first
 data/public/<slug>/prices.json
   { updatedAt, lowConfidenceBelowDiv, hours: [unixHour], divineRate: [number|null],
-    currencies: [{ id, name, category, priceEx: [number|null], volumeEx: [...] }] }
+    currencies: [{ id, name, category, priceEx: [number|null], volumeEx: [...], tradedEx: [...] }] }
 ```
 
-All arrays line up with `hours`.
+All arrays line up with `hours`. `volumeEx` is the value traded in the market behind the price; `tradedEx` adds the other one.
 
 Cases and their tests: [use cases](../use-cases/03-pricing.md).
 

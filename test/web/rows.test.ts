@@ -24,6 +24,7 @@ function league(length: number, currencies: Record<string, Partial<PublishedSeri
       category: "Core",
       priceEx: at({}),
       volumeEx: at({}),
+      tradedEx: at({}),
       ...values,
     })),
   };
@@ -35,10 +36,10 @@ const { at } = league(30, {});
 const exalted = { id: EXALTED, priceEx: at(Object.fromEntries(Array.from({ length: 30 }, (_, i) => [i, 1]))) };
 
 /** A currency with `price` and `volume` per hour index; the volume defaults to 1000 Exalted per traded hour. */
-const c = (price: Record<number, number>, volume?: Record<number, number>) => ({
-  priceEx: at(price),
-  volumeEx: at(volume ?? Object.fromEntries(Object.keys(price).map((i) => [i, 1000]))),
-});
+const c = (price: Record<number, number>, volume?: Record<number, number>) => {
+  const volumeEx = at(volume ?? Object.fromEntries(Object.keys(price).map((i) => [i, 1000])));
+  return { priceEx: at(price), volumeEx, tradedEx: volumeEx };
+};
 
 function rowsOf(currencies: Record<string, Partial<PublishedSeries>>, unit: Unit = "exalted-orb", withExalted = exalted) {
   const { prices } = league(30, { "Exalted Orb": withExalted, ...currencies });
@@ -184,4 +185,14 @@ test("UC-05.5 sorts both ways with empty values last", () => {
   assert.deepEqual(names(sortRows(list, "price", "desc")), ["Divine", "Chaos", "Vaal"]);
   assert.deepEqual(names(sortRows(list, "name", "asc")), ["Chaos", "Divine", "Vaal"]);
   assert.equal(list[0].name, "Divine Orb", "the input is not reordered");
+});
+
+test("UC-06.3 the 24h volume counts both markets, while doubt is judged on the one behind the price", () => {
+  const { prices } = league(30, {
+    "Exalted Orb": exalted,
+    "Rare Orb": { ...c({ 27: 5, 28: 5, 29: 5 }, { 27: 10, 28: 10, 29: 10 }), tradedEx: at({ 26: 100, 29: 400 }) },
+  });
+  const row = toRows(prices, "exalted-orb")[1];
+  assert.equal(row.volume, 500);
+  assert.deepEqual(row.reasons, ["thin"]);
 });

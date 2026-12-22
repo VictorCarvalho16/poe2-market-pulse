@@ -12,7 +12,7 @@ import { parseView, toSearch } from "../../web/src/domain/view.ts";
 const hours = [0, 3600];
 
 function series(name: string, priceEx: (number | null)[]): PublishedSeries {
-  return { id: name, name, category: "Core", priceEx, volumeEx: priceEx };
+  return { id: name, name, category: "Core", priceEx, volumeEx: priceEx, tradedEx: priceEx };
 }
 
 function league(...currencies: PublishedSeries[]): LeaguePrices {
