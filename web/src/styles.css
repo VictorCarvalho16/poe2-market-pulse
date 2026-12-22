@@ -13,7 +13,7 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); }
-main, footer { max-width: 60rem; margin: 0 auto; padding: 0 16px; }
+main, footer { max-width: 80rem; margin: 0 auto; padding: 0 16px; }
 h1 { font-size: 1.4rem; }
 h2 { font-size: 1.1rem; margin: 0; }
 footer { padding-block: 24px; color: var(--muted); font-size: 0.8rem; }
@@ -108,4 +108,25 @@ a.inline { color: inherit; }
 @media (max-width: 640px) {
   .wide { display: none; }
   .badge { display: block; margin: 2px 0 0; }
+}
+
+.farm ol > li:first-child { border-color: var(--accent); }
+
+/* The widths below are also in use-layout.ts (spec 10). */
+@media (max-width: 640px) {
+  .farm ol { display: flex; overflow-x: auto; }
+  .farm ol > li { flex: 0 0 min(88%, 20rem); }
+}
+
+@media (min-width: 900px) {
+  h1 { float: left; margin-block: 4px 0; }
+  .top { justify-content: flex-end; }
+  .side-by-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  .side-by-side .range { display: none; }
+  .aside { position: sticky; top: 0; }
+}
+
+/* Two columns, but not yet room for every table column. */
+@media (min-width: 900px) and (max-width: 1099px) {
+  .side-by-side [aria-label="Prices"] :is(th, td):last-child { display: none; }
 }

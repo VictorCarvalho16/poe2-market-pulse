@@ -21,7 +21,7 @@ const COLUMNS: { key: SortKey; title: string; className?: string; tip?: string }
   { key: "name", title: "Currency" },
   { key: "price", title: "Price" },
   { key: "change", title: "24h" },
-  { key: "low", title: "24h low–high", className: "wide", tip: "Lowest and highest hourly price in the last 24 hours, not single trades" },
+  { key: "low", title: "24h low–high", className: "wide range", tip: "Lowest and highest hourly price in the last 24 hours, not single trades" },
   { key: "volume", title: "24h volume", className: "wide" },
 ];
 
@@ -74,7 +74,7 @@ export function PriceTable({ rows, selected, sort, onSort, onSelect, favourites,
             </th>
             <td>{formatNumber(row.price)}</td>
             <td className={changeClass(row.change)}>{formatChange(row.change)}</td>
-            <td className="wide">
+            <td className="wide range">
               {formatNumber(row.low)} – {formatNumber(row.high)}
             </td>
             <td className="wide">{formatNumber(row.volume)}</td>

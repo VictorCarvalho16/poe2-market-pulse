@@ -13,9 +13,10 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 | 07 | [AWS](specs/07-aws.md) | deferred, next after CI | |
 | 08 | [After launch](specs/08-after-launch.md) | done, awaiting author's review | 2026-12-08 |
 | 09 | [What to farm](specs/09-what-to-farm.md) | 09.1, 09.3, 09.4, 09.5 and 09.6 implemented (PRs open); issue 2 researched from guides ([09-item-mechanics](research/09-item-mechanics.md)): 55 of 63 confirmed, 8 still need a person in game | |
+| 10 | [Side by side](specs/10-side-by-side.md) | implemented, awaiting author's review | |
 | CI | [Checks on GitHub Actions](specs/ci.md) | specified, ready to start (the work it checks is on `main`) | |
 
-Everything above, except 07, 09 and CI, is merged into `main` and pushed (2026-12-08).
+Everything above, except 07, 09, 10 and CI, is merged into `main` and pushed (2026-12-08).
 
 ## Waiting on the author
 
@@ -104,6 +105,17 @@ Done before 07 at the author's request: it only touches the page.
 - [x] Pinning moves the row to the top without selecting it, and survives a reload and a league change; the keyboard reaches the amount, both selects, the swap button and every star
 - [x] Wide screen: trend lines in each row
 - [x] Code review: an hour traded on its own is drawn as a dot (it drew nothing before; red then green, 108 tests); converter rows built once per league file; the converter no longer defaults to the same currency on both sides; favourites saved outside the state updater; the star's accessible name no longer says "Pin" on a pinned row. Not changed: the trend takes the last 168 entries, which is exactly 7 days because pricing fills every hour
+
+### 10 · Side by side (2026-12-21)
+
+Display only, so no new unit tests: the existing 133 pass, typecheck and build pass.
+
+- [x] Browser at 1280 × 800: choosing the last of the 40 rows shows its chart, fully in view, next to it
+- [x] 900 and 1100 px: two columns, no overlap (at 900 px the table first ran 20 px into the chart, so the 7-day trend is hidden up to 1099 px)
+- [x] 800 px and 375 px: one column in the order of the spec, no sideways page scroll
+- [x] 375 px: the farming strip takes focus and scrolls with the arrow keys
+- [x] An ended league (Forbidden Rites) shows both columns without the farming panel
+- [ ] Author tries it on their own screen and phone
 
 ## Notes for later specs
 

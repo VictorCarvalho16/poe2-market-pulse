@@ -23,7 +23,8 @@ export function FarmPanel({ league, get }: { league: string; get: Get }) {
       <p className="muted">
         Ranked by Divine traded in the last 24 hours, not profit per hour: <HowPricesLink className="inline">how this is worked out</HowPricesLink>.
       </p>
-      <ol>
+      {/* On a phone the cards are a strip that scrolls sideways, so it takes keyboard focus. */}
+      <ol tabIndex={0} aria-label="Mechanics, best first">
         {mechanics.map((m) => (
           <MechanicRow key={m.name} mechanic={m} />
         ))}

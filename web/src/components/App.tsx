@@ -12,7 +12,7 @@ import { Detail } from "./Detail.tsx";
 import { HowPrices } from "./HowPrices.tsx";
 import { PriceTable, type Sort } from "./PriceTable.tsx";
 import { Failure, Loading } from "./Status.tsx";
-import { useNarrow } from "./use-narrow.ts";
+import { useLayout } from "./use-layout.ts";
 
 const get = (url: string) => fetch(url, { cache: "no-cache" });
 
@@ -59,7 +59,7 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
     saveFavourites(browserStore(), next);
   };
 
-  const narrow = useNarrow();
+  const layout = useLayout();
   const [attempt, setAttempt] = useState(0);
   const prices = useLoad(`${view.league}#${attempt}`, () => loadPrices(get, view.league));
   const data = prices.status === "ready" ? prices.data : null;
@@ -84,10 +84,9 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
   const chart = data && selected && (
     <Detail key="chart" row={selected} prices={data} unit={unit} unitName={unitName} range={view.range} onRange={(range) => change({ range })} />
   );
+  const converter = data && selected && <Converter key={`converter/${view.league}`} prices={data} />;
   const listing = data && selected && (
     <section key="list" aria-label="Prices">
-      {!isInactive(league, leagues) && <FarmPanel key={view.league} league={view.league} get={get} />}
-      <Converter key={view.league} prices={data} />
       <div className="controls">
         <label>
           Search
@@ -124,7 +123,7 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
 
   return (
     <>
-      <div className="controls">
+      <div className="controls top">
         <label>
           League
           <select value={view.league} onChange={(e) => change({ league: e.target.value })}>
@@ -176,8 +175,19 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
 
       {prices.status === "loading" && <Loading />}
       {prices.status === "failed" && <Failure error={prices.error} onRetry={() => setAttempt((n) => n + 1)} />}
-      {/* On a phone the prices come first, so they are visible without scrolling. */}
-      {narrow ? [listing, chart] : [chart, listing]}
+      {data && selected && !isInactive(league, leagues) && <FarmPanel key={view.league} league={view.league} get={get} />}
+      {/* On a phone the prices come before the chart, so they are visible with little scrolling. */}
+      {layout === "phone" && [converter, listing, chart]}
+      {layout === "column" && [chart, converter, listing]}
+      {layout === "side-by-side" && data && selected && (
+        <div className="side-by-side">
+          {listing}
+          <div className="aside">
+            {chart}
+            {converter}
+          </div>
+        </div>
+      )}
       {data && !selected && <p className="status">Nothing in the catalog traded in this league.</p>}
       <HowPrices belowDiv={data?.lowConfidenceBelowDiv} />
     </>

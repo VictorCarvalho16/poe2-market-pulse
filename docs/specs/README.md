@@ -19,6 +19,7 @@ Done in order. Each one leaves the project working and is reviewed before the ne
 | 07 | [AWS](07-aws.md) | Run it unattended | share a public link |
 | 08 | [After launch](08-after-launch.md) | Converter, row trends, favourites | use it while playing |
 | 09 | [What to farm](09-what-to-farm.md) | Rank map mechanics by what their loot trades for | choose what to farm and sell in a short session |
+| 10 | [Side by side](10-side-by-side.md) | List and chart in view together | move between currencies without scrolling |
 
 Housekeeping, outside the numbered deliveries:
 
