@@ -130,7 +130,7 @@ test("UC-06.4 reasons combine, in a fixed order", () => {
   assert.deepEqual(A.reasons, ["thin", "few-hours", "disagree"]);
 });
 
-test("UC-06.5 the Divine rate behind 'thin' looks back over 14 days", () => {
+test("UC-06.5 the Divine rate behind 'thin' looks back over the whole series", () => {
   // Newest hour 299. Divine last traded about 10 days earlier: median 200, mean 233, last 100.
   const { hours, prices } = league(
     300,

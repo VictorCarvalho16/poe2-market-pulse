@@ -21,7 +21,7 @@ test("UC-03.2 a Divine market is converted with the rate of the hour", () => {
   close(chaos?.volumeEx, 8060 * RATE);
 });
 
-test("UC-03.3 with both markets, the larger traded value wins in any order", () => {
+test("UC-03.3 with both markets, the one that traded more units wins in any order", () => {
   for (const markets of [
     [divineExalted, chaosDivine, chaosExalted],
     [chaosExalted, chaosDivine, divineExalted],

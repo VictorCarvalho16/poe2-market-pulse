@@ -2,6 +2,12 @@
 
 export const HOUR_SECONDS = 3600;
 
+/**
+ * Days of history downloaded and published by default: the least that feeds every number on
+ * the page. The longest one is the 7-day change, whose baseline sits up to 8 hours earlier.
+ */
+export const WINDOW_DAYS = 8;
+
 /** Truncates a unix time (seconds) to the start of its hour. */
 export function toHourId(unixSeconds: number): number {
   return Math.floor(unixSeconds / HOUR_SECONDS) * HOUR_SECONDS;

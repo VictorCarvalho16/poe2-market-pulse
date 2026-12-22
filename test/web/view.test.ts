@@ -20,7 +20,7 @@ test("UC-05.6 a range keeps the last hours and their gaps", () => {
   assert.equal(h.at(-1), 199 * 3600);
   assert.equal(v[24 - 10], null);
   assert.equal(lastHours(hours, values, "7d")[0].length, 168);
-  assert.equal(lastHours(hours, values, "14d")[0].length, 200);
+  assert.equal(lastHours(hours.slice(0, 100), values.slice(0, 100), "7d")[0].length, 100);
 });
 
 test("UC-05.7 the view round-trips through the URL", () => {

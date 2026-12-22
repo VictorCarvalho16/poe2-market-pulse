@@ -10,13 +10,11 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 | 04 | [Catalog](specs/04-catalog.md) | implemented, awaiting in-game check | |
 | 05 | [Web](specs/05-web.md) | done, awaiting author's try on screen and phone | 2026-12-08 |
 | 06 | [Launch readiness](specs/06-launch-readiness.md) | implemented, awaiting in-game check | |
-| 07 | [AWS](specs/07-aws.md) | deferred, next after CI | |
 | 08 | [After launch](specs/08-after-launch.md) | done, awaiting author's review | 2026-12-08 |
-| 09 | [What to farm](specs/09-what-to-farm.md) | 09.1, 09.3, 09.4, 09.5 and 09.6 implemented (PRs open); issue 2 researched from guides ([09-item-mechanics](research/09-item-mechanics.md)): 55 of 63 confirmed, 8 still need a person in game | |
+| 09 | [What to farm](specs/09-what-to-farm.md) | 09.1, 09.3, 09.4, 09.5 and 09.6 implemented; issue 2 researched from guides ([09-item-mechanics](research/09-item-mechanics.md)): 55 of 63 confirmed, 8 still need a person in game | |
 | 10 | [Side by side](specs/10-side-by-side.md) | implemented, awaiting author's review | |
-| CI | [Checks on GitHub Actions](specs/ci.md) | specified, ready to start (the work it checks is on `main`) | |
 
-Everything above, except 07, 09, 10 and CI, is merged into `main` and pushed (2026-12-08).
+Deliveries 07 (AWS) and CI were dropped by the author on 2026-12-22, to keep the project simple and local.
 
 ## Waiting on the author
 
@@ -116,6 +114,13 @@ Display only, so no new unit tests: the existing 133 pass, typecheck and build p
 - [x] 375 px: the farming strip takes focus and scrolls with the arrow keys
 - [x] An ended league (Forbidden Rites) shows both columns without the farming panel
 - [ ] Author tries it on their own screen and phone
+
+### 03 · One market per currency, and a shorter window (2026-12-22)
+
+- [x] Red: 4 UC-03.13 tests failing because prices jumped between markets, then a 5th failing because value favoured the dearer market; UC-02.1 changed to 8 days at the author's request
+- [x] Green: all tests, typecheck and build pass
+- [x] Real data, Conquerors of Wraeclast: 13 of 38 currencies had changed market within 24 hours; none does now. The market is chosen from 7 days and not from the whole series: with 14 days, 13 more items in Standard lost their current price
+- [x] `sync`, `refresh` and `price` default to 8 days, the least the 7-day numbers need; the chart lost its 14d range. `--days` still takes more
 
 ## Notes for later specs
 

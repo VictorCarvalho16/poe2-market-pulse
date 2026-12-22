@@ -73,10 +73,10 @@ test("UC-02.1 a first run stores every hour in the window, oldest first", async 
   assert.deepEqual(summary, { downloaded: 24, alreadyPresent: 0, failed: [], notPublished: 0 });
 });
 
-test("UC-02.1 the default window is 14 days", async () => {
+test("UC-02.1 the default window is 8 days", async () => {
   const api = fakeApi();
   const summary = await run(api, new MemStorage(), { days: undefined });
-  assert.equal(summary.downloaded, 336);
+  assert.equal(summary.downloaded, 192);
 });
 
 test("UC-02.2 running again makes no request", async () => {

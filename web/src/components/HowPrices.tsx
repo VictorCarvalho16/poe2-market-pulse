@@ -1,5 +1,5 @@
 import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
-import { LOW_CONFIDENCE_BELOW_DIV } from "../../../src/pricing/hour.ts";
+import { LOW_CONFIDENCE_BELOW_DIV, MARKET_DAYS } from "../../../src/pricing/hour.ts";
 import { DISAGREE_RATIO, PRICE_HOURS, PRICE_WINDOW_HOURS } from "../domain/rules.ts";
 
 const ID = "how-prices";
@@ -26,8 +26,9 @@ export function HowPrices({ belowDiv = LOW_CONFIDENCE_BELOW_DIV }: { belowDiv?: 
       <ul>
         <li>Prices come from Path of Exile 2's in-game Currency Exchange, published hourly by GGG.</li>
         <li>
-          For each hour, a currency's price is the average rate paid in its busiest market against Exalted or Divine,
-          converted to Exalted.
+          For each hour, a currency's price is the average rate paid in one market, against Exalted or Divine, converted
+          to Exalted. It is always the same market, the one where more units traded over the last {MARKET_DAYS} days,
+          because the two can pay quite different prices.
         </li>
         <li>
           The <strong>price</strong> shown is the median of the last {PRICE_HOURS} hours in which it traded, within the

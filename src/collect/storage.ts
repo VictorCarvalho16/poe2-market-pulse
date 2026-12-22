@@ -1,5 +1,4 @@
-// Where raw hours live. FileStorage for local runs; an S3 adapter
-// with the same interface comes with the infra step.
+// Where raw hours live.
 
 import { access, mkdir, readdir, readFile, writeFile, rename } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -13,7 +12,7 @@ export interface Storage {
   hasRawHour(id: number): Promise<boolean>;
 }
 
-/** raw/YYYY/MM/DD/<id>.json.gz, so a day is one prefix (cheap to list and to lifecycle in S3). */
+/** raw/YYYY/MM/DD/<id>.json.gz, so a day is one folder. */
 export function rawHourKey(id: number): string {
   const d = new Date(id * 1000);
   const yyyy = d.getUTCFullYear();

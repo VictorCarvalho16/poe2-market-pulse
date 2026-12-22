@@ -6,7 +6,7 @@ import { DELAYED_AFTER_HOURS, INACTIVE_AFTER_HOURS } from "./rules.ts";
 import { EXALTED_UNIT, LEGACY_UNITS } from "./units.ts";
 
 const HOUR = 3600;
-const RANGE_HOURS = { "24h": 24, "7d": 168, "14d": 336 };
+const RANGE_HOURS = { "24h": 24, "7d": 168 };
 
 export type Range = keyof typeof RANGE_HOURS;
 export type ViewState = { league: string; unit: Unit; item: string; range: Range };

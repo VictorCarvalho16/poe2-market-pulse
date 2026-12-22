@@ -6,7 +6,8 @@
 
 1. **Price of an hour** is the volume-weighted average: `quote volume / currency volume`.
    Example (Forbidden Rites, 2026-11-27): 105031 Exalted / 238 Divine = 441.3 Exalted per Divine.
-2. **Source market.** Use `currency|Exalted`, or `currency|Divine` converted with the Divine rate of the same hour. When both traded, use the one with the larger traded value in Exalted.
+2. **Source market.** Use `currency|Exalted`, or `currency|Divine` converted with the Divine rate of the same hour. Each currency keeps **one market for its whole series**: the one in which more units traded over the 7 days up to the league's newest hour (over the whole series if it traded in neither during those days). An hour without trade in that market has no price.
+   Until 2026-12-22 the larger market was chosen hour by hour. The two markets pay different prices (Artificer's Orb: 0.82 Exalted in one, 2.02 in the other, in the same hour), so the price jumped whenever the choice changed. Units decide and not value, because value favours the dearer market: Vaal Arcanist's Infuser traded 19,755 units against Exalted and 5,519 against Divine in 7 days, yet Divine led in value.
 3. **Exalted** is always 1. **Divine** comes from the `Divine|Exalted` market.
 4. ~~**Range.**~~ Removed by [spec 06](06-launch-readiness.md): the single-trade range misled more than it informed. The page shows the range of hourly prices instead.
 5. **No trade, no price.** Zero volume leaves a gap. Never carry a price forward or divide by zero.

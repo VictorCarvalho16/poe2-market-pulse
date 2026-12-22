@@ -19,7 +19,7 @@ Actor: a player looking at the page. "The league's newest hour" is the last hour
 | UC-06.2 24h change | the newest hour behind the price, minus 24 hours | up to 3 traded hours nearest to that point, within ±3 hours, give a median; the change is the percentage from it to the price, otherwise empty |
 | UC-06.3 24h low–high and volume | the 24 hours up to the league's newest hour | the lowest and highest hourly price, and the total traded value, in the displayed currency |
 | UC-06.4 Low confidence | the hours behind a price | reasons, in this order: `thin` (under 1 Divine's worth traded across them), `few-hours` (fewer than 3), `disagree` (highest over lowest above 2); Exalted has none |
-| UC-06.5 Divine rate for volume | the Divine price over the whole 14 days | the median of its last 3 traded hours judges `thin`; without any, every price says `no-divine` instead |
+| UC-06.5 Divine rate for volume | the Divine price over the whole series | the median of its last 3 traded hours judges `thin`; without any, every price says `no-divine` instead |
 | UC-06.6 Age | the newest hour behind the price | its distance in hours from the league's newest hour |
 | UC-06.7 Inactive league | the newest hour across all leagues | a league with no market in the 24 hours up to it is inactive |
 | UC-06.8 Site delayed | the newest hour across all leagues | delayed once that hour ended more than 3 hours ago, with the number of hours |

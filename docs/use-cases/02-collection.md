@@ -4,7 +4,7 @@
 
 | Goal | Met when | Cases |
 |------|----------|-------|
-| G1 One command gives the whole window | after `sync` on an empty folder, every published hour of the last 14 days is on disk | 1, 4, 5 |
+| G1 One command gives the whole window | after `sync` on an empty folder, every published hour of the last 8 days is on disk | 1, 4, 5 |
 | G2 Never download twice | a second run requests only hours that are missing | 2, 3, 10 |
 | G3 Survive failures | no failure loses a stored hour, and the next run completes the window | 6, 7, 12 |
 | G4 Stay welcome on the API | at least 1 s between requests, and a client error ends the run | 7, 8 |
@@ -14,7 +14,7 @@
 
 Actor: a player running the tool on their own machine. Each case has tests with the same number.
 
-The **window** is the last `N` days of hours that have already ended (default 14, so 336 hours), downloaded oldest first.
+The **window** is the last `N` days of hours that have already ended (default 8, so 192 hours), downloaded oldest first.
 
 | Case | Given | When | Then |
 |------|-------|------|------|

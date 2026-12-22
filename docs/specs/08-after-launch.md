@@ -2,7 +2,7 @@
 
 **Goal:** make the page more useful while playing: convert an amount in one step, spot movers without clicking, and keep the currencies you care about at the top.
 
-Decided with the author on 2026-12-08. Scheduled before spec 07 by the author: it only touches the page, so it does not depend on hosting.
+Decided with the author on 2026-12-08. It only touches the page.
 
 ## Converter
 

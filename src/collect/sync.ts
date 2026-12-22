@@ -2,13 +2,13 @@
 // The stored files are the only state, so rerunning is always safe.
 // Behaviour: docs/use-cases/02-collection.md
 
-import { HOUR_SECONDS, toHourId } from "../shared/time.ts";
+import { HOUR_SECONDS, toHourId, WINDOW_DAYS } from "../shared/time.ts";
 import { ClientError, fetchHour, realSleep, type ClientOptions, type Sleep } from "./api.ts";
 import type { Storage } from "./storage.ts";
 
 export type SyncOptions = {
   storage: Storage;
-  /** Size of the window in days. Default 14. */
+  /** Size of the window in days. Default WINDOW_DAYS. */
   days?: number;
   /** Minimum pause between requests. Default 1000. */
   minDelayMs?: number;
@@ -29,7 +29,7 @@ export type SyncSummary = {
 };
 
 export async function sync(opts: SyncOptions): Promise<SyncSummary> {
-  const { storage, days = 14, minDelayMs = 1000 } = opts;
+  const { storage, days = WINDOW_DAYS, minDelayMs = 1000 } = opts;
   const sleep = opts.sleep ?? realSleep;
   const log = opts.log ?? (() => {});
   const now = opts.now ?? Date.now;

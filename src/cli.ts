@@ -9,13 +9,13 @@ import { refresh } from "./refresh.ts";
 import { buildPrices } from "./pricing/build.ts";
 import { findMissing } from "./pricing/missing.ts";
 import { NoDataError } from "./pricing/window.ts";
-import { HOUR_SECONDS, toHourId } from "./shared/time.ts";
+import { HOUR_SECONDS, toHourId, WINDOW_DAYS } from "./shared/time.ts";
 
 const HELP = `usage: node src/cli.ts <command> [options]
 
 commands:
   sync [--data dir] [--days N]
-      Download the hours of the last N days (default 14) that are not stored yet.
+      Download the hours of the last N days (default ${WINDOW_DAYS}) that are not stored yet.
       example: node src/cli.ts sync --days 2
 
   refresh [--data dir] [--days N]
@@ -49,7 +49,7 @@ function hoursAgo(hours: number): number {
 
 const updateOptions = {
   data: { type: "string", default: "./data" },
-  days: { type: "string", default: "14" },
+  days: { type: "string", default: String(WINDOW_DAYS) },
 } as const;
 
 async function runSync(args: string[]): Promise<void> {

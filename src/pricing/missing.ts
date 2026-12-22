@@ -1,6 +1,7 @@
 // Helps keep the catalog current: which traded currencies does it lack?
 
 import { loadCatalog, type CatalogEntry } from "../catalog/catalog.ts";
+import { WINDOW_DAYS } from "../shared/time.ts";
 import { priceHour } from "./hour.ts";
 import { rankLeagues } from "./leagues.ts";
 import { readWindow } from "./window.ts";
@@ -13,7 +14,7 @@ export type MissingItem = { id: string; volumeEx: number };
 
 /** Traded currency items that the catalog does not list, largest traded value first. */
 export async function findMissing(opts: MissingOptions): Promise<MissingItem[]> {
-  const { dataDir, days = 14, limit = 20, catalog = loadCatalog() } = opts;
+  const { dataDir, days = WINDOW_DAYS, limit = 20, catalog = loadCatalog() } = opts;
   const { leagues, lastTraded, newestMarkets } = await readWindow(dataDir, days);
   const listed = new Set(catalog.map((entry) => entry.id));
   const totals = new Map<string, number>();

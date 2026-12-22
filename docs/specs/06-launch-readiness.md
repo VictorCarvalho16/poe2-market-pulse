@@ -72,7 +72,7 @@ The page works locally, but it is not ready for visitors:
 - `disagree`: the highest of those hourly prices is more than 2× the lowest.
 - `no-divine`: no Divine rate is available to judge volume. This replaces `thin`.
 
-The Divine rate used for `thin` is the Divine price computed the same way (median of the last 3 traded hours), but allowed to look back over the full 14 days. Exalted itself is never flagged.
+The Divine rate used for `thin` is the Divine price computed the same way (median of the last 3 traded hours), but allowed to look back over the whole published series. Exalted itself is never flagged.
 
 **Age.** Unchanged in meaning: hours between the newest hour used for the price and the league's newest hour. Shown as "⏱ Nh old" above 3 hours.
 
@@ -94,7 +94,7 @@ The Divine rate used for `thin` is the Divine price computed the same way (media
 
 > **How prices are calculated**
 > - Prices come from Path of Exile 2's in-game Currency Exchange, published hourly by GGG.
-> - For each hour, a currency's price is the average rate paid in its busiest market against Exalted or Divine, converted to Exalted.
+> - For each hour, a currency's price is the average rate paid in one market, against Exalted or Divine, converted to Exalted. It is always the same market, the one where more units traded over the last 7 days, because the two can pay quite different prices. (Changed 2026-12-22, UC-03.13.)
 > - The **price** shown is the median of the last 3 hours in which it traded, within the last 6 hours. One unusual hour can't move it.
 > - **24h change** compares that with the same median about 24 hours earlier.
 > - **24h low–high** is the range of hourly prices, not single trades.
@@ -118,8 +118,8 @@ The Divine rate used for `thin` is the Divine price computed the same way (media
 ## Out of Scope
 
 - The in-game check of three prices and the 40 names. That is the author's task, done with a checklist on Standard (and a new league if one is live). It closes specs 03, 04 and 06.
-- Merging the stacked branches into `main` and the GitHub Actions workflow. Housekeeping, done before this spec starts.
-- Hosting and keeping data current unattended: [spec 07](07-aws.md).
+- Merging the stacked branches into `main`. Housekeeping, done before this spec starts.
+- Hosting and keeping data current unattended: out of the project since 2026-12-22.
 - A converter, sparklines in rows and favourites: [spec 08](08-after-launch.md).
 - Changing how one hour is priced (spec 03 rules 1, 2, 3, 5 and 7 stay).
 

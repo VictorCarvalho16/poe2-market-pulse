@@ -20,7 +20,7 @@ Actor: a player looking at the page. "Newest hour" is the last hour of the leagu
 | UC-05.3 24h range and volume | — | replaced by UC-06.3 (range of hourly prices) |
 | UC-05.4 Trust | — | replaced by UC-06.4 to 06.6 (reasons in words) |
 | UC-05.5 Find | search text, category or a column header | rows are filtered or sorted, empty values always last |
-| UC-05.6 Chart | 24h, 7d or 14d | that many hours, with gaps where nothing traded |
+| UC-05.6 Chart | 24h or 7d | that many hours, with gaps where nothing traded |
 | UC-05.7 Links | league, currency, item and range | kept in the URL; unknown values fall back to the defaults |
 | UC-05.8 States | loading, no data, a failed request, or data older than 3 hours | each says what happened and what to do (the stale check is now UC-06.8) |
 | UC-05.9 Numbers | values from millions to fractions | readable at a glance; below 0.0001 they read as a fraction, such as 1/72K |

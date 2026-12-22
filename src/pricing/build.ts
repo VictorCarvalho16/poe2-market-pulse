@@ -4,6 +4,7 @@
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { loadCatalog, loadFarming, type CatalogEntry, type FarmingEntry } from "../catalog/catalog.ts";
+import { WINDOW_DAYS } from "../shared/time.ts";
 import { rankLeagues } from "./leagues.ts";
 import { buildSeries } from "./series.ts";
 import type { CurrencySeries, PublishedSeries } from "./types.ts";
@@ -11,7 +12,7 @@ import { readWindow } from "./window.ts";
 
 export type BuildOptions = {
   dataDir: string;
-  /** Length of the series in days, ending at the newest stored hour. Default 14. */
+  /** Length of the series in days, ending at the newest stored hour. Default WINDOW_DAYS. */
   days?: number;
   now?: () => number;
   /** Items to publish. Defaults to the repository catalog. */
@@ -23,7 +24,7 @@ export type BuildOptions = {
 export type BuildSummary = { leagues: number; hours: number };
 
 export async function buildPrices(opts: BuildOptions): Promise<BuildSummary> {
-  const { dataDir, days = 14, now = Date.now, catalog = loadCatalog(), farming = loadFarming() } = opts;
+  const { dataDir, days = WINDOW_DAYS, now = Date.now, catalog = loadCatalog(), farming = loadFarming() } = opts;
   const { hours, leagues, lastTraded, newestMarkets } = await readWindow(dataDir, days);
 
   // Write aside and swap, so a failed run leaves the previous output in place.

@@ -1,6 +1,6 @@
 # poe2-market-pulse
 
-Hourly price history for the Path of Exile 2 currency exchange, built to run for under US$1 a month.
+Hourly price history for the Path of Exile 2 currency exchange, run on your own machine.
 
 > This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
@@ -20,7 +20,7 @@ It's a portfolio piece, not a competitor to poe.ninja.
 
 ## Status
 
-The first version runs locally: collection, pricing, a catalog of 40 currencies and the web page. AWS is deferred. See [progress](docs/progress.md) and the [specs](docs/specs/README.md).
+The first version runs locally: collection, pricing, a catalog of 40 currencies and the web page. It is local only: no hosting and no CI, to keep it simple. See [progress](docs/progress.md) and the [specs](docs/specs/README.md).
 
 ## Run
 
@@ -28,7 +28,7 @@ Requires Node.js 22.18+ (runs TypeScript directly).
 
 ```bash
 npm run setup     # install, once
-npm run refresh   # download the last 14 days into ./data and build the prices (over 10 minutes the first time)
+npm run refresh   # download the last 8 days into ./data and build the prices (several minutes the first time)
 npm run sync      # only download (into ./data)
 npm run price     # only build prices and farming items into ./data/public
 npm run dev       # open http://localhost:5173
@@ -58,14 +58,6 @@ src/catalog/   names and categories of published currencies, and the farming lis
 src/shared/    market types, hour arithmetic
 web/           React page: data, domain (pure) and components
 test/          mirrors src/
-```
-
-## Planned architecture
-
-```
-EventBridge (hourly) -> Lambda ingest -> S3 raw/<league>/<hour>.json.gz
-                                      -> aggregate -> S3 / DynamoDB prices
-React page (CloudFront + S3) <- small read API
 ```
 
 ## Ground rules
