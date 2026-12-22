@@ -1,0 +1,47 @@
+// Use cases: docs/use-cases/09-what-to-farm.md (UC-09.12)
+// git, npm and curl are replaced by fakes that log their arguments, so nothing real runs.
+
+import { test, type TestContext } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const SCRIPT = fileURLToPath(new URL("../scripts/start.sh", import.meta.url));
+const UPDATE = ["git pull --ff-only origin main", "npm run setup", "npm run refresh"];
+const PAGE = "npm run dev -- -- --open --strictPort";
+
+/** Runs the script; a command whose line contains one of `failing` exits 1. */
+async function start(t: TestContext, { running = false, failing = [] as string[] } = {}) {
+  const dir = await mkdtemp(join(tmpdir(), "pmp-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const log = join(dir, "log");
+  const fake = (name: string) => `#!/bin/sh\necho "${name} $*" >> "${log}"\ncase "$*" in ${[...failing, "nothing"].map((f) => `*"${f}"*`).join("|")}) exit 1;; esac\n`;
+  for (const name of ["git", "npm"]) await writeFile(join(dir, name), fake(name));
+  await writeFile(join(dir, "curl"), `#!/bin/sh\n${running ? 'echo "<title>PoE2 Market Pulse</title>"' : "exit 7"}\n`);
+  for (const name of ["git", "npm", "curl"]) await chmod(join(dir, name), 0o755);
+
+  const res = spawnSync("/bin/sh", [SCRIPT], { encoding: "utf8", env: { PATH: `${dir}:/usr/bin:/bin` } });
+  return { out: res.stdout + res.stderr, calls: (await readFile(log, "utf8").catch(() => "")).trim().split("\n") };
+}
+
+test("UC-09.12 start updates the code, the packages and the data, then opens the page", async (t) => {
+  const { calls } = await start(t);
+  assert.deepEqual(calls, [...UPDATE, PAGE]);
+});
+
+test("UC-09.12 a step that fails is named and the page still opens", async (t) => {
+  for (const failing of ["pull", "run setup", "run refresh"]) {
+    const { calls, out } = await start(t, { failing: [failing] });
+    assert.deepEqual(calls, [...UPDATE, PAGE], failing);
+    assert.match(out, /^! /m, failing);
+  }
+});
+
+test("UC-09.12 when the page is already running, the data is updated and no second copy starts", async (t) => {
+  const { calls, out } = await start(t, { running: true });
+  assert.deepEqual(calls, UPDATE);
+  assert.match(out, /already running.*reload http:\/\/localhost:5173/i);
+});

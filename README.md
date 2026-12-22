@@ -31,6 +31,12 @@ The first version runs locally: collection, pricing, a catalog of 40 currencies 
 Requires Node.js 22.18+ (runs TypeScript directly).
 
 ```bash
+npm start         # update the code, packages and prices, then open the page
+```
+
+That is all a normal day needs. The first time takes several minutes, to download 8 days. Each step also has its own command:
+
+```bash
 npm run setup     # install, once
 npm run refresh   # download the last 8 days into ./data and build the prices (several minutes the first time)
 npm run sync      # only download (into ./data)
@@ -38,7 +44,7 @@ npm run price     # only build prices and farming items into ./data/public
 npm run dev       # open http://localhost:5173
 ```
 
-To update, run `npm run refresh` again and reload the page. It runs `sync`, then `price`. When some hours fail to download, the prices are still built from the rest, and it names the missing hours and exits 1: run it again to retry them. The two steps also work on their own: `npm run sync` downloads, `npm run price` rebuilds `./data/public`. After pulling a change to the price rules, run `price` again: it rebuilds `./data/public` from the stored hours.
+To update while the page is open, run `npm run refresh` in another terminal and reload. It runs `sync`, then `price`. When some hours fail to download, the prices are still built from the rest, and it names the missing hours and exits 1: run it again to retry them. The two steps also work on their own: `npm run sync` downloads, `npm run price` rebuilds `./data/public`. After pulling a change to the price rules, run `price` again: it rebuilds `./data/public` from the stored hours.
 
 ```bash
 npm test

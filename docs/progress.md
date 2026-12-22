@@ -162,6 +162,11 @@ Asked by the author after a review of the page.
 - [x] Red: UC-09.11 failing, then green: 194 tests, typecheck and build pass
 - [x] Browser at 375 and 1280 px: the bars follow the ranking, no sideways scroll
 
+### 09 · One command for a normal day (2026-12-22)
+
+- [x] Red: 3 tests failing (UC-09.12, with fake git, npm and curl), then green: 197 tests and typecheck pass
+- [x] Run for real from another folder: code, packages and prices updated and the page served; a second run while it was open only asked for a reload
+
 ## Notes for later specs
 
 - `disagree` flags 11 of 40 currencies in Standard on 2026-12-08 (Regal, Greater Exalted, the Vaal infusers…). If that proves noisy, `DISAGREE_RATIO` in `web/src/domain/rules.ts` is the knob.
