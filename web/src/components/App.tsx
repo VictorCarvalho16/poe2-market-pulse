@@ -10,8 +10,10 @@ import { Converter } from "./Converter.tsx";
 import { FarmPanel } from "./FarmPanel.tsx";
 import { Detail } from "./Detail.tsx";
 import { HowPrices } from "./HowPrices.tsx";
+import { Plays } from "./Plays.tsx";
 import { PriceTable, type Sort } from "./PriceTable.tsx";
 import { Failure, Loading } from "./Status.tsx";
+import { Toggle } from "./Toggle.tsx";
 import { useLayout } from "./use-layout.ts";
 
 const get = (url: string) => fetch(url, { cache: "no-cache" });
@@ -59,6 +61,7 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
     saveFavourites(browserStore(), next);
   };
 
+  const [tab, setTab] = useState<"prices" | "plays">("prices");
   const layout = useLayout();
   const [attempt, setAttempt] = useState(0);
   const prices = useLoad(`${view.league}#${attempt}`, () => loadPrices(get, view.league));
@@ -155,6 +158,15 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
         </label>
         {newest !== undefined && <span className="muted">Data up to {formatTime(newest + 3600)}</span>}
       </div>
+      <Toggle
+        label="View"
+        value={tab}
+        options={[
+          ["prices", "Prices"],
+          ["plays", "Plays"],
+        ]}
+        onChange={setTab}
+      />
 
       {delayed !== null && (
         <p className="warning" role="status">
@@ -175,21 +187,28 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
 
       {prices.status === "loading" && <Loading />}
       {prices.status === "failed" && <Failure error={prices.error} onRetry={() => setAttempt((n) => n + 1)} />}
-      {data && selected && !isInactive(league, leagues) && <FarmPanel key={view.league} league={view.league} get={get} />}
-      {/* On a phone the prices come before the chart, so they are visible with little scrolling. */}
-      {layout === "phone" && [converter, listing, chart]}
-      {layout === "column" && [chart, converter, listing]}
-      {layout === "side-by-side" && data && selected && (
-        <div className="side-by-side">
-          {listing}
-          <div className="aside">
-            {chart}
-            {converter}
-          </div>
-        </div>
+      {tab === "plays" && data && (
+        <Plays key={view.league} get={get} league={view.league} prices={data} unit={unit} unitName={unitName} store={browserStore()} />
       )}
-      {data && !selected && <p className="status">Nothing in the catalog traded in this league.</p>}
-      <HowPrices belowDiv={data?.lowConfidenceBelowDiv} />
+      {tab === "prices" && (
+        <>
+          {data && selected && !isInactive(league, leagues) && <FarmPanel key={view.league} league={view.league} get={get} />}
+          {/* On a phone the prices come before the chart, so they are visible with little scrolling. */}
+          {layout === "phone" && [converter, listing, chart]}
+          {layout === "column" && [chart, converter, listing]}
+          {layout === "side-by-side" && data && selected && (
+            <div className="side-by-side">
+              {listing}
+              <div className="aside">
+                {chart}
+                {converter}
+              </div>
+            </div>
+          )}
+          {data && !selected && <p className="status">Nothing in the catalog traded in this league.</p>}
+          <HowPrices belowDiv={data?.lowConfidenceBelowDiv} />
+        </>
+      )}
     </>
   );
 }

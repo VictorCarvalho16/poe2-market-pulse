@@ -61,3 +61,13 @@ test("UC-04.4 catalog accepts only `missing`", () => {
     assert.match(res.stderr, /usage of catalog: catalog missing/);
   }
 });
+
+test("UC-11.1 --help lists refresh", () => {
+  const res = run("--help");
+  assert.match(res.stdout, /refresh \[--data dir\] \[--days N\]/);
+});
+
+test("UC-12.7 --help lists names todo", () => {
+  const res = run("--help");
+  assert.match(res.stdout, /names todo \[--data dir\] \[--league slug\] \[--min N\] \[--limit N\]/);
+});

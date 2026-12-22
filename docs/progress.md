@@ -13,6 +13,8 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 | 08 | [After launch](specs/08-after-launch.md) | done, awaiting author's review | 2026-12-08 |
 | 09 | [What to farm](specs/09-what-to-farm.md) | 09.1, 09.3, 09.4, 09.5 and 09.6 implemented; issue 2 researched from guides ([09-item-mechanics](research/09-item-mechanics.md)): 55 of 63 confirmed, 8 still need a person in game | |
 | 10 | [Side by side](specs/10-side-by-side.md) | implemented, awaiting author's review | |
+| 11 | [Plays](specs/11-plays.md) | done, awaiting author's try while playing and review of bases.json | 2026-12-20 |
+| 12 | [Drops](specs/12-drops.md) | done, awaiting author's names for the filter | 2026-12-20 |
 
 Deliveries 07 (AWS) and CI were dropped by the author on 2026-12-22, to keep the project simple and local.
 
@@ -23,6 +25,8 @@ Deliveries 07 (AWS) and CI were dropped by the author on 2026-12-22, to keep the
 - 05: try the page on your own screen and phone.
 - 08: try the converter, row trends and favourites while playing.
 - 09: once the farming list exists, confirm in game which mechanic drops each item ([issue 2](https://github.com/VictorCarvalho16/poe2-market-pulse/issues/2)).
+- 12: add in-game names to `src/catalog/names.json` for the drops you want in the filter (371 of 404 listed drops have derived names); `node src/cli.ts names todo` lists them, most valuable first.
+- 11: try the Plays tab while playing (do the first suggested spreads fill?), and add bases to `src/catalog/bases.json` after checking them in game.
 
 ## Log
 
@@ -172,3 +176,41 @@ Issue [5](https://github.com/VictorCarvalho16/poe2-market-pulse/issues/5).
 - [x] Real data (copy of `data/raw` and `data/state`, up to 2026-12-21 19:00 UTC), Conquerors of Wraeclast: Abyss, Ritual, Delirium, Breach, Expedition, Essence, as expected
 - [x] 375 px: no sideways scroll, the panel starts under the selectors; its links are keyboard-reachable
 - [x] With `farming.json` deleted: no panel, and the table (42 rows), chart and converter work. Hidden for Forbidden Rites (ended) and Standard (under 100 Divine per mechanic)
+### 11 · Plays (2026-12-19)
+
+Written as specs 09 and 10 on a branch of its own and merged on 2026-12-22, after other work had taken those numbers, so they became 11 and 12. `refresh` existed on both sides: the one of UC-09.10 stayed (`price` only after a clean `sync`), and the two tests of the other version went with it.
+
+Asked by the author: what to trade with the Chaos, Exalted and Divine they hold, and which bases to pick up. Thresholds proposed and accepted the same day.
+
+- [x] Measured on Conquerors of Wraeclast, 2026-12-19 18:00 UTC: a 9 % Chaos/Exalted/Divine triangle; single-hour gaps of 1,300–3,000 % that are one-off trades
+- [x] Red: 24 tests failing for missing behaviour, 110 older ones passing; typecheck passes with stubs
+- [x] Two UC-09 tests pass against the stub by construction ("the losing direction is not listed", "no Divine price, no trip"): both expect an empty list
+- [x] Author approved the tests
+- [x] Green: 134 tests pass, typecheck and build pass. UC-11.2 fixed first: its "unpriced" pair used a rune that had a price that hour
+- [x] `refresh --days 1` against the real API: 24 hours, 6 leagues; `pairs.json` is 0.9 MB for Conquerors of Wraeclast
+- [ ] **Real-data check failed.** 883 trips, the top ones at 1,000–20,000 %. Causes found in the raw hours:
+  - fat-finger trades at the default 1:1 ratio (5 Divine for 5 Distilled Emotions), which pass the volume threshold;
+  - steps whose `get` side has no stock at all (Lesser Jeweller's Orb for Divine: Divine stock 0 all hour), so nobody can fill them;
+  - the hourly average sits inside a wide spread (Chaos/Exalted traded from 1:10 to 1:16 in every hour). The 3–16 % Chaos/Exalted/Divine gap persisted for all 24 hours, so it is the spread a maker can earn if filled, not a trade anyone can take.
+  - A stock rule plus an hour-agreement rule still leave 644 trips, all of them "buy with Exalted, sell for Chaos or Divine": the same spread bias.
+- [x] Author chose option A (2026-12-20): spreads to work with buy and sell orders. Round trips dropped
+- [x] Measured for spreads (3 hours to 2026-12-20 01:00 UTC): in liquid markets the hourly lowest/highest prices sit within a few % of the average (Mirror −5/+4 %); some are set by a stray trade (Orb of Annulment/Chaos low at 18 % of the average). 737 markets with a core side had 5+ Divine an hour and stock on both sides
+- [x] Red: the round-trip tests (UC-11.3 to 09.8) were removed with the behaviour they covered, replaced by spread tests; UC-11.2 extended with price range and stock. 14 tests failing for missing behaviour, 123 passing. "No Divine price, no spread" passes against the stub by construction
+- [x] Author approved the tests and thresholds
+- [x] Green: 137 tests pass
+- [x] Real data (24 hours to 2026-12-20 01:00 UTC): 315 spreads, 142 of them over 50 %, topped by whole-number steps (Perfect Orb of Transmutation bought at 1 and sold at 3 Chaos). The stray-trade limit went from 2× to 1.15×, with a test for that case that fails at 2×: 81 spreads, the widest 26 % (Rune Upgrade in Exalted, 112,059 Ex an hour)
+- [x] Headless Chrome at 1280 and 375 px: no sideways scroll; the banner, orders, volume and drift show. Found there: with 500 Exalted the tab said "put 500 Exalted" on an omen at 2,981. Red then green: orders are sized in whole items and a spread you cannot afford once is hidden (138 tests)
+- [x] `pairs.json` is 1.4 MB for Conquerors of Wraeclast
+- [x] Absent Amulet removed from `bases.json` at the author's word (a league-mechanic base, never plain); the list is empty until the author adds checked bases
+
+### 12 · Drops (2026-12-20)
+
+Asked by the author: refresh should also tell which drops are worth picking up. Minimum value 1 Exalted, bases kept manual (poe.ninja answered HTTP 403 to automated requests and documents no API).
+
+- [x] Red: 10 tests failing for missing behaviour, 138 passing
+- [x] Author approved the tests and thresholds
+- [x] Green: 148 tests pass, typecheck and build pass
+- [x] Real data (Conquerors of Wraeclast, 2026-12-20 00:00 UTC): 682 priced items, 404 drops at 1 Exalted (217 at 20), topped by Mirror of Kalandra (23 sold an hour) and Hinekora's Lock (75); `items.json` is 0.2 MB
+- [x] Headless Chrome at 1280 and 375 px: the table, badge, count of items waiting for a name and the block show. Found there: the minimum field's line overflowed at 375 px (it inherited `white-space: nowrap`); fixed, no sideways scroll
+- [ ] 371 of the 404 drops have derived names, so the filter block holds 33 items until the author names more
+- [x] `names todo` (UC-12.7, asked by the author): red then green, 151 tests. On real data it lists Uul-Netol's Embrace (50,762 Ex), a Vault Key (43,073 Ex) and Atziri's Communion first, each with a line to paste

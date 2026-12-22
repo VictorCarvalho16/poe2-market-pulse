@@ -3,11 +3,14 @@
 
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { loadBases, validateBases, type Base } from "../catalog/bases.ts";
 import { loadCatalog, loadFarming, type CatalogEntry, type FarmingEntry } from "../catalog/catalog.ts";
+import { loadNames, nameFor, validateNames } from "../catalog/names.ts";
 import { WINDOW_DAYS } from "../shared/time.ts";
 import { rankLeagues } from "./leagues.ts";
+import { buildPairs, PAIR_HOURS } from "./pairs.ts";
 import { buildSeries } from "./series.ts";
-import type { CurrencySeries, PublishedSeries } from "./types.ts";
+import type { CurrencySeries, LeaguePrices, PublishedItem, PublishedSeries } from "./types.ts";
 import { readWindow } from "./window.ts";
 
 export type BuildOptions = {
@@ -19,12 +22,20 @@ export type BuildOptions = {
   catalog?: CatalogEntry[];
   /** Farming items to publish. Defaults to the repository farming list. */
   farming?: FarmingEntry[];
+  /** Bases to publish. Defaults to the repository list. */
+  bases?: Base[];
+  /** In-game names of items outside the catalog. Defaults to the repository file. */
+  names?: Record<string, string>;
 };
 
 export type BuildSummary = { leagues: number; hours: number };
 
 export async function buildPrices(opts: BuildOptions): Promise<BuildSummary> {
-  const { dataDir, days = WINDOW_DAYS, now = Date.now, catalog = loadCatalog(), farming = loadFarming() } = opts;
+  const { dataDir, days = WINDOW_DAYS, now = Date.now, catalog = loadCatalog(), farming = loadFarming(), bases = loadBases(), names = loadNames() } = opts;
+  const baseProblems = validateBases(bases);
+  if (baseProblems.length > 0) throw new Error(`invalid bases.json:\n${baseProblems.join("\n")}`);
+  const nameProblems = validateNames(names, catalog);
+  if (nameProblems.length > 0) throw new Error(`invalid names.json:\n${nameProblems.join("\n")}`);
   const { hours, leagues, lastTraded, newestMarkets } = await readWindow(dataDir, days);
 
   // Write aside and swap, so a failed run leaves the previous output in place.
@@ -39,8 +50,11 @@ export async function buildPrices(opts: BuildOptions): Promise<BuildSummary> {
     const currencies = publish(series.currencies, catalog);
     await writeJson(join(staging, slug, "prices.json"), { ...series, currencies });
     await writeJson(join(staging, slug, "farming.json"), { ...series, currencies: publish(series.currencies, farming) });
+    await writeJson(join(staging, slug, "pairs.json"), buildPairs(hours, leagues.get(name)!, catalog, updatedAt, names));
+    await writeJson(join(staging, slug, "items.json"), publishItems(series, catalog, names));
   }
   await writeJson(join(staging, "leagues.json"), entries);
+  await writeJson(join(staging, "bases.json"), bases);
 
   await rm(target, { recursive: true, force: true });
   await rename(staging, target);
@@ -54,6 +68,23 @@ function publish(series: CurrencySeries[], catalog: { id: string; name: string; 
     const found = byId.get(id);
     return found ? [{ ...found, name, category }] : [];
   });
+}
+
+/** Every priced item over the last hours, named and marked reviewed or not (spec 12). */
+function publishItems(series: LeaguePrices<CurrencySeries>, catalog: CatalogEntry[], names: Record<string, string>): LeaguePrices<PublishedItem> {
+  const last = <T>(values: T[]) => values.slice(-PAIR_HOURS);
+  return {
+    ...series,
+    hours: last(series.hours),
+    divineRate: last(series.divineRate),
+    currencies: series.currencies
+      .map((c) => {
+        const { name, reviewed } = nameFor(c.id, catalog, names);
+        const category = catalog.find((e) => e.id === c.id)?.category ?? (reviewed ? "Other" : "Unreviewed");
+        return { id: c.id, name, category, reviewed, priceEx: last(c.priceEx), volumeEx: last(c.volumeEx) };
+      })
+      .filter((c) => c.priceEx.some((p) => p !== null)),
+  };
 }
 
 async function writeJson(path: string, value: unknown): Promise<void> {

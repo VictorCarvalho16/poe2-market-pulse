@@ -19,6 +19,8 @@ Done in order. Each one leaves the project working and is reviewed before the ne
 | 08 | [After launch](08-after-launch.md) | Converter, row trends, favourites | use it while playing |
 | 09 | [What to farm](09-what-to-farm.md) | Rank map mechanics by what their loot trades for | choose what to farm and sell in a short session |
 | 10 | [Side by side](10-side-by-side.md) | List and chart in view together | move between currencies without scrolling |
+| 11 | [Plays](11-plays.md) | Spreads, balances, bases | know where to place orders and which bases to keep |
+| 12 | [Drops](12-drops.md) | Drops worth picking up, filter block | pick up what sells today |
 
 Status is tracked in [progress.md](../progress.md).
 
@@ -45,4 +47,4 @@ Status is tracked in [progress.md](../progress.md).
 
 ## Out of scope for the first version
 
-Stash value tracking, price alerts, trading advice, items outside the catalog, accounts. Spec 09 later brought in a limited form of trading advice, and the items it needs.
+Stash value tracking, price alerts, trading advice, items outside the catalog, accounts. Specs [09](09-what-to-farm.md), [11](11-plays.md) and [12](12-drops.md) later brought in trading advice and items outside the catalog, at the author's request.

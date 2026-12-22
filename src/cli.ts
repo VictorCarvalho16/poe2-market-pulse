@@ -1,5 +1,7 @@
 // Entry point: reads arguments, calls one module, prints the result.
 
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { fetchHour } from "./collect/api.ts";
 import { summariseHour } from "./collect/inspect.ts";
@@ -8,6 +10,8 @@ import { exitCodeFor, sync } from "./collect/sync.ts";
 import { refresh } from "./refresh.ts";
 import { buildPrices } from "./pricing/build.ts";
 import { findMissing } from "./pricing/missing.ts";
+import { namesTodo } from "./pricing/names-todo.ts";
+import type { ItemsFile, LeagueEntry } from "./pricing/types.ts";
 import { NoDataError } from "./pricing/window.ts";
 import { HOUR_SECONDS, toHourId, WINDOW_DAYS } from "./shared/time.ts";
 
@@ -29,6 +33,11 @@ commands:
   catalog missing [--data dir]
       List traded currencies that src/catalog/currencies.json lacks.
       example: node src/cli.ts catalog missing
+
+  names todo [--data dir] [--league slug] [--min N] [--limit N]
+      Unreviewed items worth naming, most valuable first (default: busiest league, 1 Exalted, 30 items).
+      Paste each line into src/catalog/names.json and write the in-game name.
+      example: node src/cli.ts names todo --min 20
 
   inspect [unixHour]
       Print a summary of one hour without storing it (default: 2 hours ago).
@@ -100,6 +109,45 @@ async function runCatalog(args: string[]): Promise<void> {
   for (const { id, volumeEx } of missing) console.log(`${Math.round(volumeEx).toString().padStart(22)}  ${id}`);
 }
 
+async function runNames(args: string[]): Promise<void> {
+  const { values, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      data: { type: "string", default: "./data" },
+      league: { type: "string" },
+      min: { type: "string", default: "1" },
+      limit: { type: "string", default: "30" },
+    },
+  });
+  if (positionals.join(" ") !== "todo") throw new UsageError("usage of names: names todo");
+  const minEx = Number(values.min);
+  if (!(minEx > 0)) throw new UsageError(`--min must be a positive number, got "${values.min}"`);
+  const limit = positiveInteger(values.limit, "--limit");
+
+  const read = async <T>(path: string): Promise<T> => {
+    try {
+      return JSON.parse(await readFile(join(values.data, "public", path), "utf8")) as T;
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === "ENOENT") throw new NoDataError(`no ${path} in ${values.data}/public, run \`refresh\` first`);
+      throw err;
+    }
+  };
+  const league = values.league ?? (await read<LeagueEntry[]>("leagues.json"))[0]?.slug;
+  if (!league) throw new NoDataError("no leagues published, run `refresh` first");
+
+  const todo = namesTodo(await read<ItemsFile>(`${league}/items.json`), { minEx, limit });
+  if (todo.length === 0) {
+    console.log(`every item worth ${minEx}+ Exalted in ${league} has a reviewed name`);
+    return;
+  }
+  console.log(`${todo.length} unreviewed items in ${league}, most valuable first. Paste a line into src/catalog/names.json and write the in-game name:\n`);
+  for (const { id, derivedName, priceEx } of todo) {
+    console.log(`  # ${derivedName} (${Math.round(priceEx).toLocaleString("en-US")} Exalted)`);
+    console.log(`  "${id}": "",`);
+  }
+}
+
 async function runInspect(args: string[]): Promise<void> {
   const { positionals } = parseArgs({ args, allowPositionals: true, options: {} });
   if (positionals.length > 1) throw new UsageError("inspect takes at most one hour");
@@ -120,7 +168,7 @@ async function runInspect(args: string[]): Promise<void> {
   for (const t of summary.topByVolume) console.log(`  ${t.volume}\t${t.marketId}`);
 }
 
-const commands: Record<string, (args: string[]) => Promise<void>> = { sync: runSync, refresh: runRefresh, price: runPrice, catalog: runCatalog, inspect: runInspect };
+const commands: Record<string, (args: string[]) => Promise<void>> = { sync: runSync, refresh: runRefresh, price: runPrice, catalog: runCatalog, names: runNames, inspect: runInspect };
 const [name, ...args] = process.argv.slice(2);
 
 if (name === "--help" || name === "-h" || args.includes("--help") || args.includes("-h")) {

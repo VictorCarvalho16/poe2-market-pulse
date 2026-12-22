@@ -31,3 +31,35 @@ export type LeagueEntry = {
   /** Newest hour in which the league had any market. */
   lastTradedHour: number;
 };
+
+import type { ItemName } from "../catalog/names.ts";
+
+export type { ItemName };
+export type { Base as PublishedBase } from "../catalog/bases.ts";
+
+/** One market of a league, hour by hour, published in pairs.json (spec 11). */
+export type PairSeries = {
+  a: string;
+  b: string;
+  /** How many `b` one `a` traded for: volume_traded[b] / volume_traded[a]. Null when it did not trade. */
+  rate: (number | null)[];
+  /** Lowest and highest price traded in the hour, in `b` per `a`, from lowest_ratio and highest_ratio. */
+  low: (number | null)[];
+  high: (number | null)[];
+  /** lowest_stock of each side: how much was on offer at the thinnest moment of the hour. */
+  stockA: (number | null)[];
+  stockB: (number | null)[];
+  /** Value traded in Exalted, from that hour's price of `b`, or of `a` when `b` has none. */
+  volumeEx: (number | null)[];
+};
+
+export type PairsFile = {
+  updatedAt: string;
+  hours: number[];
+  names: Record<string, ItemName>;
+  pairs: PairSeries[];
+};
+
+/** Every priced item, for the drops list (spec 12). */
+export type PublishedItem = PublishedSeries & { reviewed: boolean };
+export type ItemsFile = LeaguePrices<PublishedItem>;
