@@ -25,6 +25,6 @@ Actor: a player with 30 to 60 minutes to play.
 | UC-09.7 Depends on one item | a mechanic | the share of its traded value that comes from its top item |
 | UC-09.8 No Divine | a league where Divine did not trade | no ranking |
 | UC-09.9 Missing file | `farming.json` absent, unreadable or in another shape | reported as missing data, apart from a failed request |
-| UC-09.10 One command | `npm run refresh` | runs `sync`, then `price` only if `sync` succeeded |
+| UC-09.10 One command | `npm run refresh` | runs `sync`, then `price`. When some hours failed, `price` still runs with the stored ones, then the missing hours are named and the exit code is 1. When `sync` stops with an error (UC-02.7, UC-02.12), `price` does not run |
 
 Display only, checked in a browser at 375 px and by keyboard: the panel and its ⚠ badges, that it is hidden for ended leagues, and that the rest of the page works without the file.

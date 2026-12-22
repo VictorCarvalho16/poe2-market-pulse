@@ -6,7 +6,7 @@ import { parseArgs } from "node:util";
 import { fetchHour } from "./collect/api.ts";
 import { summariseHour } from "./collect/inspect.ts";
 import { FileStorage } from "./collect/storage.ts";
-import { exitCodeFor, sync } from "./collect/sync.ts";
+import { exitCodeFor, sync, type SyncSummary } from "./collect/sync.ts";
 import { refresh } from "./refresh.ts";
 import { buildPrices } from "./pricing/build.ts";
 import { findMissing } from "./pricing/missing.ts";
@@ -23,7 +23,7 @@ commands:
       example: node src/cli.ts sync --days 2
 
   refresh [--data dir] [--days N]
-      Run sync, then price if sync succeeded: the one command to update.
+      Run sync, then price with the stored hours: the one command to update.
       example: node src/cli.ts refresh
 
   price [--data dir]
@@ -63,17 +63,17 @@ const updateOptions = {
 
 async function runSync(args: string[]): Promise<void> {
   const { values } = parseArgs({ args, options: updateOptions });
-  process.exitCode = await syncStep(values.data, positiveInteger(values.days, "--days"));
+  process.exitCode = exitCodeFor(await syncStep(values.data, positiveInteger(values.days, "--days")));
 }
 
-/** Downloads the missing hours and returns the exit code. */
-async function syncStep(data: string, days: number): Promise<number> {
+/** Downloads the missing hours and prints the totals. */
+async function syncStep(data: string, days: number): Promise<SyncSummary> {
   const summary = await sync({ storage: new FileStorage(data), days, log: (msg) => console.log(msg) });
   console.log(
     `done: ${summary.downloaded} downloaded, ${summary.alreadyPresent} already present, ` +
       `${summary.failed.length} failed, ${summary.notPublished} not published yet`,
   );
-  return exitCodeFor(summary);
+  return summary;
 }
 
 async function priceStep(data: string): Promise<void> {
@@ -90,7 +90,7 @@ async function runRefresh(args: string[]): Promise<void> {
   const { values } = parseArgs({ args, options: updateOptions });
   const days = positiveInteger(values.days, "--days");
   process.exitCode = await refresh({
-    sync: () => syncStep(values.data, days),
+    sync: async () => (await syncStep(values.data, days)).failed,
     price: () => priceStep(values.data),
     log: (msg) => console.error(msg),
   });

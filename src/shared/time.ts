@@ -12,3 +12,8 @@ export const WINDOW_DAYS = 8;
 export function toHourId(unixSeconds: number): number {
   return Math.floor(unixSeconds / HOUR_SECONDS) * HOUR_SECONDS;
 }
+
+/** "2026-11-27 10:00 UTC" */
+export function formatHour(id: number): string {
+  return `${new Date(id * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+}

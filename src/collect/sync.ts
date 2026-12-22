@@ -2,7 +2,7 @@
 // The stored files are the only state, so rerunning is always safe.
 // Behaviour: docs/use-cases/02-collection.md
 
-import { HOUR_SECONDS, toHourId, WINDOW_DAYS } from "../shared/time.ts";
+import { formatHour, HOUR_SECONDS, toHourId, WINDOW_DAYS } from "../shared/time.ts";
 import { ClientError, fetchHour, realSleep, type ClientOptions, type Sleep } from "./api.ts";
 import type { Storage } from "./storage.ts";
 
@@ -54,7 +54,7 @@ export async function sync(opts: SyncOptions): Promise<SyncSummary> {
     } catch (err) {
       if (err instanceof ClientError) throw err;
       summary.failed.push(id);
-      log(`hour ${id} failed, will be retried on the next run: ${String(err)}`);
+      log(`${formatHour(id)} failed, will be retried on the next run: ${String(err)}`);
       continue;
     }
 
@@ -84,9 +84,4 @@ function endedHours(days: number, nowSeconds: number): number[] {
   const current = toHourId(nowSeconds);
   const count = days * 24;
   return Array.from({ length: count }, (_, i) => current - (count - i) * HOUR_SECONDS);
-}
-
-/** "2026-11-27 10:00 UTC" */
-function formatHour(id: number): string {
-  return `${new Date(id * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC`;
 }

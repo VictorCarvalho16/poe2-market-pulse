@@ -49,7 +49,7 @@ Tried on the stored hours up to 2026-12-21 19:00 UTC, with items grouped by id:
 
 ## Updating the data
 
-`npm run refresh` runs `sync` and then `price`, so there is one command to remember.
+`npm run refresh` runs `sync` and then `price`, so there is one command to remember. Since 2026-12-22 a failed hour no longer keeps the old prices: `price` runs with the stored hours, a missing hour counts as one without trades, and the command names it and exits 1.
 
 ## Testing
 

@@ -144,6 +144,12 @@ Asked by the author after a review of the page.
 - [x] Browser at 768 and 1280 px: the chart stays outside the table, as in spec 10; the star is 32 × 32 px
 - [x] Found there: the larger star pushed long names to a second line, and the scroll to the chart waited for an animation frame that sometimes came late. Both fixed
 
+### 09 · Refresh keeps going when hours fail (2026-12-22)
+
+- [x] UC-09.10 changed at the author's word: `price` runs with the stored hours even when some failed, then the missing ones are named and the exit code is 1. The test that expected `price` to be skipped was replaced. An error that stops `sync` still skips `price`
+- [x] Red: 2 tests failing, then green: 187 tests, typecheck and build pass
+- [x] Tried on a copy of the data with two hours removed and a network that always fails: prices rebuilt, both hours named, exit 1
+
 ## Notes for later specs
 
 - `disagree` flags 11 of 40 currencies in Standard on 2026-12-08 (Regal, Greater Exalted, the Vaal infusers…). If that proves noisy, `DISAGREE_RATIO` in `web/src/domain/rules.ts` is the knob.

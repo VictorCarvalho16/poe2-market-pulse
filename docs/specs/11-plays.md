@@ -81,7 +81,7 @@ Per market and hour the API gives the traded volume of each side, the lowest and
 
 **Data flow.** `collect -> pricing -> web`, as before. Pricing publishes the pairs; the web domain finds the spreads, because the balances live in the browser.
 
-**Refresh.** `refresh` calls `sync` with the default window and then `price`. Since the merge of 2026-12-22 it is the command of [spec 09](09-what-to-farm.md): `price` runs only if `sync` succeeded.
+**Refresh.** `refresh` calls `sync` with the default window and then `price`. Since the merge of 2026-12-22 it is the command of [spec 09](09-what-to-farm.md): `price` runs even when some hours failed, and those are named.
 
 **Pairs (pricing).** New file `public/<league>/pairs.json`:
 

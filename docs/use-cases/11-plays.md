@@ -17,7 +17,7 @@ Actor: a player with the Plays tab open beside the game.
 
 | Case | Given | Then |
 |------|-------|------|
-| UC-11.1 Refresh | `refresh` | it rebuilds prices and pairs after a clean sync; what happens when hours fail is UC-09.10 |
+| UC-11.1 Refresh | `refresh` | it rebuilds prices and pairs after a sync; what happens when hours fail is UC-09.10 |
 | UC-11.2 Pairs | raw hours of a league | `pairs.json` holds the last 6 stored hours; per pair and hour: rate `volume[b] / volume[a]`, lowest and highest price traded, lowest stock of each side and value in Exalted, null where it didn't trade; a name for every id; pairs that cannot be valued in Exalted are left out |
 | UC-11.3 Spread | an omen traded against Chaos in 3 hours, typical low 15 and high 16.4 Chaos, average 15.6, with volume and stock | a spread on the omen in Chaos: low 15, high 16.4, spread ≈ 9.3 %; core pairs are quoted in the currency worth more |
 | UC-11.4 Not a spread | a market that is thin (under 5 Divine an hour), missed one of the 3 hours, had no stock of one side in the newest hour, drifted more than 10 %, or whose low is under its average / 1.15 (or high over its average × 1.15), which also catches whole-number steps | it is not listed |
