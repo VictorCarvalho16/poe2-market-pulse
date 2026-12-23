@@ -17,11 +17,13 @@ The only place where status is tracked. Scope and acceptance criteria live in th
 | 12 | [Drops](specs/12-drops.md) | done, names filled, awaiting author's try of the filter in game | 2026-12-20 |
 | 13 | [Easier on a phone](specs/13-phone.md) | done, awaiting author's try on a phone | 2026-12-22 |
 | 14 | [What moved in 24h](specs/14-movers.md) | done, awaiting author's review | 2026-12-22 |
+| 15 | [Item icons and motion](specs/15-icons-and-motion.md) | done, awaiting author's review | 2026-12-23 |
 
 Deliveries 07 (AWS) and CI were dropped by the author on 2026-12-22, to keep the project simple and local.
 
 ## Waiting on the author
 
+- 15: look at the icons and the three motions on your own screen and phone.
 - 02: decide whether `sync` should give up after several failures in a row (offline, it retries every missing hour before ending).
 - 03, 04, 06: one in-game check on Standard: three prices against the game or poe.ninja, and the 40 names and categories in [currencies.json](../src/catalog/currencies.json). It closes all three.
 - 05: try the page on your own screen and phone.
@@ -189,6 +191,19 @@ Asked by the author, after logging in to a GGG account was ruled out: registrati
 - [x] Reported by the author's run: `npm start` said "already running: reload" while the open page came from another copy of the project, with the old code and prices
 - [x] Red: 1 of 2 new UC-09.12 tests failing (the other guards the same-copy message), then green: 205 tests and typecheck pass
 - [x] Tried against the page really open from the other copy, with git and npm replaced: it names that folder
+
+### 15 · Item icons and motion (2026-12-23)
+
+- [x] Author's decisions: GGG's item art is used, locally only (reverses spec 04); motions 1, 2 and 3
+- [x] Red: 19 tests failing for missing behaviour, the 205 older ones passing, typecheck passes with stubs. "An error thrown by sync also skips the icons" passes against the stub by construction
+- [x] Found while writing them: `price` rebuilds `data/public` from scratch and would delete the icons every time (UC-15.6)
+- [x] Author approved the tests
+- [x] Green: 226 tests, typecheck and build pass. One test was added on the way: after 5 requests in a row without an answer no more are made, or a source that hangs would hold up `npm start`
+- [x] Real download: 630 pictures for 688 items in 2 minutes, 4.6 MB on disk, none missing; a second run made no request in 0.2 s; `price` kept them; git sees no image
+- [x] Browser at 375, 900 and 1280 px: no sideways scroll, no console errors, no icon from another site; without `icons.json` the page has no icons and works; a deleted picture leaves an empty space, not a broken image
+- [x] Motion: pinning slides the rows, the display currency fades the prices, the chart fades in on a phone. With less motion simulated for the page's code, pinning is immediate; the chart's fade is behind a CSS media query, not tried with the system setting on
+- [x] Found there: names wrapped under their icon, and long ones under the star on a wide screen. Icon and name are now one unit, and the star has its own column at every width
+- [ ] Author looks at it on their own screen and phone
 
 ## Notes for later specs
 

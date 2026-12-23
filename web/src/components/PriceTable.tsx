@@ -1,9 +1,10 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { formatChange, formatNumber } from "../domain/format.ts";
 import type { Row, SortDirection, SortKey } from "../domain/rows.ts";
 import { trendPath } from "../domain/trend.ts";
 import { changeClass } from "./Detail.tsx";
 import { HowPricesLink } from "./HowPrices.tsx";
+import { ItemIcon } from "./ItemIcon.tsx";
 import { Trust } from "./Trust.tsx";
 
 export type Sort = { key: SortKey; direction: SortDirection } | null;
@@ -57,49 +58,61 @@ export function PriceTable({ rows, selected, sort, onSort, onSelect, favourites,
         </tr>
       </thead>
       <tbody>
-        {rows.map((row) => (
-          <Fragment key={row.id}>
-            <tr className={row.slug === selected ? "selected" : undefined} onClick={() => onSelect(row.slug)}>
-              <th scope="row">
-                <button
-                  className="star"
-                  aria-pressed={favourites.has(row.slug)}
-                  aria-label={`Favourite: ${row.name}`}
-                  title={favourites.has(row.slug) ? "Unpin" : "Pin to the top"}
-                  onClick={(e) => {
-                    e.stopPropagation(); // pinning is not selecting
-                    onFavourite(row.slug);
-                  }}
-                >
-                  {favourites.has(row.slug) ? "★" : "☆"}
-                </button>
-                {detail === undefined ? (
-                  <button aria-pressed={row.slug === selected}>{row.name}</button>
-                ) : (
-                  <button aria-expanded={row.slug === selected && detail !== null}>{row.name}</button>
-                )}
-                <Trust row={row} />
-              </th>
-              <td>{formatNumber(row.price)}</td>
-              <td className={changeClass(row.change)}>{formatChange(row.change)}</td>
-              <td className="wide range">
-                {formatNumber(row.low)} – {formatNumber(row.high)}
-              </td>
-              <td className="wide">{formatNumber(row.volume)}</td>
-              <td className="wide trend">
-                <svg width={TREND.width} height={TREND.height} viewBox={`-1 -1 ${TREND.width + 2} ${TREND.height + 2}`} aria-hidden>
-                  <path d={trendPath(row.trend, TREND.width, TREND.height)} />
-                </svg>
-              </td>
-            </tr>
-            {row.slug === selected && detail && (
-              <tr className="detail-row">
-                {/* The three columns a phone shows. */}
-                <td colSpan={3}>{detail}</td>
+        {rows.map((row) => {
+          const title = (
+            <>
+              <ItemIcon id={row.id} size={24} />
+              {row.name}
+            </>
+          );
+          return (
+            <Fragment key={row.id}>
+              <tr
+                className={row.slug === selected ? "selected" : undefined}
+                style={{ "--row": `row-${row.slug}` } as CSSProperties}
+                onClick={() => onSelect(row.slug)}
+              >
+                <th scope="row">
+                  <button
+                    className="star"
+                    aria-pressed={favourites.has(row.slug)}
+                    aria-label={`Favourite: ${row.name}`}
+                    title={favourites.has(row.slug) ? "Unpin" : "Pin to the top"}
+                    onClick={(e) => {
+                      e.stopPropagation(); // pinning is not selecting
+                      onFavourite(row.slug);
+                    }}
+                  >
+                    {favourites.has(row.slug) ? "★" : "☆"}
+                  </button>
+                  {detail === undefined ? (
+                    <button aria-pressed={row.slug === selected}>{title}</button>
+                  ) : (
+                    <button aria-expanded={row.slug === selected && detail !== null}>{title}</button>
+                  )}
+                  <Trust row={row} />
+                </th>
+                <td data-priced>{formatNumber(row.price)}</td>
+                <td data-priced className={changeClass(row.change)}>{formatChange(row.change)}</td>
+                <td data-priced className="wide range">
+                  {formatNumber(row.low)} – {formatNumber(row.high)}
+                </td>
+                <td data-priced className="wide">{formatNumber(row.volume)}</td>
+                <td className="wide trend">
+                  <svg width={TREND.width} height={TREND.height} viewBox={`-1 -1 ${TREND.width + 2} ${TREND.height + 2}`} aria-hidden>
+                    <path d={trendPath(row.trend, TREND.width, TREND.height)} />
+                  </svg>
+                </td>
               </tr>
-            )}
-          </Fragment>
-        ))}
+              {row.slug === selected && detail && (
+                <tr className="detail-row">
+                  {/* The three columns a phone shows. */}
+                  <td colSpan={3}>{detail}</td>
+                </tr>
+              )}
+            </Fragment>
+          );
+        })}
       </tbody>
     </table>
   );

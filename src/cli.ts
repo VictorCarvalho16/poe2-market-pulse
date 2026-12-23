@@ -7,6 +7,8 @@ import { fetchHour } from "./collect/api.ts";
 import { summariseHour } from "./collect/inspect.ts";
 import { FileStorage } from "./collect/storage.ts";
 import { exitCodeFor, sync, type SyncSummary } from "./collect/sync.ts";
+import { iconIds } from "./catalog/icons.ts";
+import { syncIcons } from "./icons.ts";
 import { refresh } from "./refresh.ts";
 import { buildPrices } from "./pricing/build.ts";
 import { findMissing } from "./pricing/missing.ts";
@@ -23,12 +25,16 @@ commands:
       example: node src/cli.ts sync --days 2
 
   refresh [--data dir] [--days N]
-      Run sync, then price with the stored hours: the one command to update.
+      Run sync, price with the stored hours, then icons: the one command to update.
       example: node src/cli.ts refresh
 
   price [--data dir]
       Rebuild the prices in <data>/public from the stored hours.
       example: node src/cli.ts price
+
+  icons [--data dir]
+      Download the item icons that are missing into <data>/public/icons.
+      example: node src/cli.ts icons
 
   catalog missing [--data dir]
       List traded currencies that src/catalog/currencies.json lacks.
@@ -86,12 +92,28 @@ async function runPrice(args: string[]): Promise<void> {
   await priceStep(values.data);
 }
 
+async function iconStep(data: string): Promise<void> {
+  const { downloaded, failed } = await syncIcons({ dataDir: data, ids: iconIds(), log: (msg) => console.log(msg) });
+  console.log(`done: ${downloaded} icons downloaded, ${failed.length} items without one`);
+}
+
+async function runIcons(args: string[]): Promise<void> {
+  const { values } = parseArgs({ args, options: { data: { type: "string", default: "./data" } } });
+  try {
+    await iconStep(values.data);
+  } catch (err) {
+    console.error(`error: the icons were not updated: ${(err as Error).message}`);
+    process.exitCode = 1;
+  }
+}
+
 async function runRefresh(args: string[]): Promise<void> {
   const { values } = parseArgs({ args, options: updateOptions });
   const days = positiveInteger(values.days, "--days");
   process.exitCode = await refresh({
     sync: async () => (await syncStep(values.data, days)).failed,
     price: () => priceStep(values.data),
+    icons: () => iconStep(values.data),
     log: (msg) => console.error(msg),
   });
 }
@@ -168,7 +190,7 @@ async function runInspect(args: string[]): Promise<void> {
   for (const t of summary.topByVolume) console.log(`  ${t.volume}\t${t.marketId}`);
 }
 
-const commands: Record<string, (args: string[]) => Promise<void>> = { sync: runSync, refresh: runRefresh, price: runPrice, catalog: runCatalog, names: runNames, inspect: runInspect };
+const commands: Record<string, (args: string[]) => Promise<void>> = { sync: runSync, refresh: runRefresh, price: runPrice, icons: runIcons, catalog: runCatalog, names: runNames, inspect: runInspect };
 const [name, ...args] = process.argv.slice(2);
 
 if (name === "--help" || name === "-h" || args.includes("--help") || args.includes("-h")) {

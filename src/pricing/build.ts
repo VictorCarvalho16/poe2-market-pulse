@@ -1,7 +1,7 @@
 // Rebuilds data/public from the raw hours. Nothing there is edited by hand,
 // so a change in the price rules only needs another run.
 
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { loadBases, validateBases, type Base } from "../catalog/bases.ts";
 import { loadCatalog, loadFarming, type CatalogEntry, type FarmingEntry } from "../catalog/catalog.ts";
@@ -56,6 +56,8 @@ export async function buildPrices(opts: BuildOptions): Promise<BuildSummary> {
   await writeJson(join(staging, "leagues.json"), entries);
   await writeJson(join(staging, "bases.json"), bases);
 
+  await keepIcons(target, staging);
+
   await rm(target, { recursive: true, force: true });
   await rename(staging, target);
   return { leagues: entries.length, hours: hours.length };
@@ -85,6 +87,17 @@ function publishItems(series: LeaguePrices<CurrencySeries>, catalog: CatalogEntr
       })
       .filter((c) => c.priceEx.some((p) => p !== null)),
   };
+}
+
+/** The icons are downloaded, not built from the raw hours, so they move to the new output (UC-15.6). */
+async function keepIcons(from: string, to: string): Promise<void> {
+  for (const name of ["icons", "icons.json"]) {
+    try {
+      await cp(join(from, name), join(to, name), { recursive: true });
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+    }
+  }
 }
 
 async function writeJson(path: string, value: unknown): Promise<void> {

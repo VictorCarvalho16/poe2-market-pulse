@@ -12,6 +12,7 @@ import { atLivePrices, CORES, findSpreads, type Balances, type PlaySettings, typ
 import { MIN_MARGIN, PLAY_HOURS } from "../domain/rules.ts";
 import { EXALTED_UNIT } from "../domain/units.ts";
 import type { Unit } from "../domain/rows.ts";
+import { ItemIcon } from "./ItemIcon.tsx";
 import { Failure, Loading, NoData } from "./Status.tsx";
 import { useLayout } from "./use-layout.ts";
 
@@ -128,8 +129,11 @@ function SpreadCard({ spread: s, name, feePct, gain, unitName }: { spread: Sprea
   const percent = (m: number) => `${(m * 100).toFixed(1)}%`;
   const quote = name(s.quote);
   const title = (
-    <strong>
-      {name(s.item)} <span className="muted">in {quote}</span>
+    <strong className="named">
+      <ItemIcon id={s.item} size={32} />
+      <span>
+        {name(s.item)} <span className="muted">in {quote}</span>
+      </span>
     </strong>
   );
   const details = (

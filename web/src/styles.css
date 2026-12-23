@@ -105,7 +105,9 @@ a.badge { text-decoration: underline dotted; }
 .farm .badge { margin-left: 0; }
 a.inline { color: inherit; }
 .star { border: 0; background: none; min-width: 32px; min-height: 32px; color: var(--muted); }
-tbody th:has(.star) { padding-block: 2px; }
+/* The star keeps its own column, so a name never wraps under it. */
+tbody th:has(.star) { position: relative; height: 38px; padding: 2px 6px 2px 36px; }
+tbody th .star { position: absolute; left: 0; top: 50%; translate: 0 -50%; }
 .detail-row { cursor: auto; }
 .detail-row:hover { background: none; }
 .detail-row td { padding: 0 0 8px; text-align: left; }
@@ -126,8 +128,8 @@ tbody th:has(.star) { padding-block: 2px; }
   .wide { display: none; }
   .badge { display: block; margin: 2px 0 0; }
   /* Beside the name, which wraps on its own; the row is as tall as the star. */
-  tbody th:has(.star) { position: relative; height: 46px; padding-left: 36px; }
-  tbody th .star { position: absolute; left: -8px; top: 50%; width: 44px; height: 44px; translate: 0 -50%; text-align: center; }
+  tbody th:has(.star) { height: 46px; }
+  tbody th .star { left: -8px; width: 44px; height: 44px; text-align: center; }
 }
 
 .farm ol > li:first-child { border-color: var(--accent); }
@@ -169,3 +171,20 @@ tbody th:has(.star) { padding-block: 2px; }
   .trip summary { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; min-height: 28px; cursor: pointer; }
   .trip-gain { grid-column: 1 / -1; }
 }
+
+/* Item icons (spec 15). The space is fixed, so names do not move as pictures arrive. */
+.icon { display: inline-block; flex: none; margin-right: 6px; vertical-align: middle; }
+/* A long name wraps beside its icon, not under it. */
+:is(.named, .farm-name, .movers button > span, .detail h2, tbody th button):has(> .icon) { display: inline-flex; align-items: center; min-width: 0; vertical-align: middle; }
+.icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* Motion (spec 15): only to show what changed or where it went. See also use-motion.ts. */
+@keyframes appear { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .detail-row .detail { animation: appear 150ms ease-out; }
+}
+/* Only the rows slide; the rest of the page stays live and takes clicks. */
+.sliding { view-transition-name: none; }
+.sliding tbody tr[style] { view-transition-name: var(--row); }
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: 200ms; }

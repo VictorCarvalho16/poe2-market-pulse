@@ -8,7 +8,7 @@
 - Candidates are the items with the most traded value in the stored data.
 - `price` publishes only catalog items and adds `name` and `category` to each.
 - `cli.ts catalog missing` lists high-volume ids not yet in the catalog, so new league items are easy to add.
-- No icons or other GGG art.
+- No icons or other GGG art (reversed for item icons on 2026-12-23, [spec 15](15-icons-and-motion.md)).
 
 ## Name accuracy
 

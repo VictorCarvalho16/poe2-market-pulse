@@ -12,6 +12,7 @@ import { formatNumber } from "../domain/format.ts";
 import type { Unit } from "../domain/rows.ts";
 import { MIN_DROP_UNITS_PER_HOUR } from "../domain/rules.ts";
 import { EXALTED_UNIT } from "../domain/units.ts";
+import { ItemIcon } from "./ItemIcon.tsx";
 import { Failure, Loading, NoData } from "./Status.tsx";
 
 /** The table is a priority list: the top of it is what matters. */
@@ -90,10 +91,13 @@ function DropList({ items, prices, unit, unitName, store }: { items: ItemsFile; 
             {drops.slice(0, DROPS_SHOWN).map((d) => (
               <tr key={d.id}>
                 <th>
-                  {d.name}
+                  <span className="named">
+                    <ItemIcon id={d.id} size={24} />
+                    {d.name}
+                  </span>
                   {!d.reviewed && <span className="badge" title="Derived from the game's internal id; it may differ from the in-game name">name not reviewed</span>}
                 </th>
-                <td>{formatNumber(inUnit(d.priceEx))}</td>
+                <td data-priced>{formatNumber(inUnit(d.priceEx))}</td>
                 <td>{formatNumber(Math.round(d.unitsPerHour))}</td>
               </tr>
             ))}

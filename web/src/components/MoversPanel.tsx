@@ -6,6 +6,7 @@ import type { Row, Unit } from "../domain/rows.ts";
 import { MOVER_MIN_CHANGE } from "../domain/rules.ts";
 import { changeClass } from "./Detail.tsx";
 import { HowPricesLink } from "./HowPrices.tsx";
+import { ItemIcon } from "./ItemIcon.tsx";
 
 type Props = { prices: LeaguePrices; unit: Unit; unitName: string; onSelect: (slug: string) => void };
 
@@ -37,8 +38,11 @@ function MoverList({ title, rows, onSelect }: { title: string; rows: Row[]; onSe
         {rows.map((row) => (
           <li key={row.id}>
             <button onClick={() => onSelect(row.slug)}>
-              <span>{row.name}</span>
-              <span className={changeClass(row.change)}>{formatChange(row.change)}</span>
+              <span>
+                <ItemIcon id={row.id} size={24} />
+                {row.name}
+              </span>
+              <span data-priced className={changeClass(row.change)}>{formatChange(row.change)}</span>
             </button>
           </li>
         ))}

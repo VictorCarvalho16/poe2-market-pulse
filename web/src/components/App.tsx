@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import type { LeagueEntry } from "../../../src/pricing/types.ts";
-import { loadLeagues, loadPrices } from "../data/load.ts";
+import { loadIcons, loadLeagues, loadPrices } from "../data/load.ts";
 import { useLoad } from "../data/use-load.ts";
 import { filterRows, sortRows, toRows, type SortKey } from "../domain/rows.ts";
 import { EXALTED_UNIT, pickUnit, unitOptions } from "../domain/units.ts";
@@ -12,14 +12,18 @@ import { FarmPanel } from "./FarmPanel.tsx";
 import { Detail } from "./Detail.tsx";
 import { Drops } from "./Drops.tsx";
 import { HowPrices } from "./HowPrices.tsx";
+import { Icons } from "./ItemIcon.tsx";
 import { MoversPanel } from "./MoversPanel.tsx";
 import { Plays } from "./Plays.tsx";
 import { PriceTable, type Sort } from "./PriceTable.tsx";
 import { Failure, Loading } from "./Status.tsx";
 import { Toggle } from "./Toggle.tsx";
 import { useLayout } from "./use-layout.ts";
+import { slideRows, useFadeOnChange } from "./use-motion.ts";
 
 const get = (url: string) => fetch(url, { cache: "no-cache" });
+
+const NO_ICONS = {};
 
 /** Reading `localStorage` itself throws when site data is blocked. */
 function browserStore(): KeyValueStore | null {
@@ -34,8 +38,10 @@ export function App() {
   const [attempt, setAttempt] = useState(0);
   const leagues = useLoad(`leagues#${attempt}`, () => loadLeagues(get));
 
+  const icons = useLoad("icons", () => loadIcons(get));
+
   return (
-    <>
+    <Icons value={icons.status === "ready" ? icons.data : NO_ICONS}>
       <main>
         <h1>PoE2 Market Pulse</h1>
         {leagues.status === "loading" && <Loading />}
@@ -43,7 +49,7 @@ export function App() {
         {leagues.status === "ready" && <Market leagues={leagues.data} />}
       </main>
       <footer>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</footer>
-    </>
+    </Icons>
   );
 }
 
@@ -60,7 +66,7 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
   const toggleFavourite = (slug: string) => {
     const next = new Set(favourites);
     if (!next.delete(slug)) next.add(slug);
-    setFavourites(next);
+    slideRows(() => setFavourites(next));
     saveFavourites(browserStore(), next);
   };
 
@@ -75,6 +81,7 @@ function Market({ leagues }: { leagues: LeagueEntry[] }) {
   const units = useMemo(() => (data ? unitOptions(data) : []), [data]);
   const unit = data ? pickUnit(view.unit, units) : view.unit;
   const unitName = units.find(([u]) => u === unit)?.[1] ?? "Exalted Orb";
+  useFadeOnChange(unit);
   const rows = useMemo(() => (data ? toRows(data, unit) : []), [data, unit]);
 
   const filtered = filterRows(rows, { query, category });

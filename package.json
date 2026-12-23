@@ -12,6 +12,7 @@
     "sync": "node src/cli.ts sync",
     "refresh": "node src/cli.ts refresh",
     "price": "node src/cli.ts price",
+    "icons": "node src/cli.ts icons",
     "inspect": "node src/cli.ts inspect",
     "dev": "npm --prefix web run dev",
     "build": "npm --prefix web run build",

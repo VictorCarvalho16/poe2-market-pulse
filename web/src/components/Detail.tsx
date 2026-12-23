@@ -5,6 +5,7 @@ import { inUnit, type Row, type Unit } from "../domain/rows.ts";
 import { ratesFor } from "../domain/units.ts";
 import { lastHours, RANGES, type Range } from "../domain/view.ts";
 import { Chart } from "./Chart.tsx";
+import { ItemIcon } from "./ItemIcon.tsx";
 import { Toggle } from "./Toggle.tsx";
 import { Trust } from "./Trust.tsx";
 
@@ -21,10 +22,13 @@ export function Detail({ row, prices, unit, unitName, range, onRange }: Props) {
   return (
     <section className="detail" aria-label={`${row.name} history`}>
       <header>
-        <h2>{row.name}</h2>
+        <h2>
+          <ItemIcon id={row.id} size={32} />
+          {row.name}
+        </h2>
         <Toggle label="Chart range" value={range} options={RANGES.map((r) => [r, r])} onChange={onRange} />
       </header>
-      <p className="price">
+      <p className="price" data-priced>
         <strong>{formatNumber(row.price)}</strong> {unitName}
         <span className={changeClass(row.change)}>{formatChange(row.change)} in 24h</span>
         <Trust row={row} />

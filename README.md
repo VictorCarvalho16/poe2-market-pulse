@@ -41,10 +41,11 @@ npm run setup     # install, once
 npm run refresh   # download the last 8 days into ./data and build the prices (several minutes the first time)
 npm run sync      # only download (into ./data)
 npm run price     # only build prices and farming items into ./data/public
+npm run icons     # only download the item icons that are missing (about 2 minutes the first time)
 npm run dev       # open http://localhost:5173
 ```
 
-To update while the page is open, run `npm run refresh` in another terminal and reload. It runs `sync`, then `price`. When some hours fail to download, the prices are still built from the rest, and it names the missing hours and exits 1: run it again to retry them. The two steps also work on their own: `npm run sync` downloads, `npm run price` rebuilds `./data/public`. After pulling a change to the price rules, run `price` again: it rebuilds `./data/public` from the stored hours.
+To update while the page is open, run `npm run refresh` in another terminal and reload. It runs `sync`, `price`, then `icons`. When some hours fail to download, the prices are still built from the rest, and it names the missing hours and exits 1: run it again to retry them. The steps also work on their own: `npm run sync` downloads, `npm run price` rebuilds `./data/public`. After pulling a change to the price rules, run `price` again: it rebuilds `./data/public` from the stored hours.
 
 ```bash
 npm test
@@ -52,7 +53,7 @@ npm run typecheck
 npm run build                        # static site in web/dist, with the current prices
 node src/cli.ts --help               # every command
 node src/cli.ts sync --days 2        # a smaller window
-node src/cli.ts refresh --days 2     # sync, then price
+node src/cli.ts refresh --days 2     # sync, price, then icons
 node src/cli.ts catalog missing      # traded currencies the catalog lacks
 node src/cli.ts names todo --min 20  # unreviewed drops worth naming in src/catalog/names.json
 node src/cli.ts inspect              # one hour, without storing it
@@ -67,6 +68,7 @@ src/cli.ts     arguments in, one module called
 src/collect/   API client, sync, storage
 src/pricing/   price rules, league order, published JSON (prices, farming, pairs, items)
 src/catalog/   names and categories of published currencies, and the farming list by mechanic, derived names, bases.json
+src/icons.ts   item icons, downloaded into ./data/public/icons
 src/shared/    market types, hour arithmetic
 web/           React page: data, domain (pure) and components
 test/          mirrors src/
@@ -78,3 +80,4 @@ test/          mirrors src/
 - User-Agent follows GGG's format: `OAuth {clientId}/{version} (contact: {contact})`.
 - Read `X-Rate-Limit-*` headers and stay under them. Repeated 4xx can get you restricted.
 - No commercial use, no GGG logos.
+- Item icons are GGG's art. They come from repoe-fork.github.io/poe2 into `./data`, for local use only: never commit them or a screenshot that shows them. See [spec 15](docs/specs/15-icons-and-motion.md).

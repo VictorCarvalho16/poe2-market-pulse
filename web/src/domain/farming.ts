@@ -9,6 +9,7 @@ const DIVINE = "divine-orb";
 const WEEK_HOURS = 168;
 
 export type FarmItem = {
+  id: string;
   name: string;
   /** Divine traded in the last 24 hours. */
   traded: number;
@@ -47,6 +48,7 @@ export function rankMechanics(prices: LeaguePrices): Mechanic[] {
     const row = rows[i];
     if (!row.volume) return;
     const item: FarmItem = {
+      id: row.id,
       name: row.name,
       traded: row.volume,
       price: row.price,

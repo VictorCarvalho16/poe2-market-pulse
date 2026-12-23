@@ -5,6 +5,7 @@ import { rankMechanics, type FarmItem, type Mechanic } from "../domain/farming.t
 import { formatChange, formatNumber } from "../domain/format.ts";
 import { changeClass } from "./Detail.tsx";
 import { HowPricesLink } from "./HowPrices.tsx";
+import { ItemIcon } from "./ItemIcon.tsx";
 import { reasonText } from "./Trust.tsx";
 
 /**
@@ -62,7 +63,10 @@ function MechanicRow({ mechanic: m }: { mechanic: Mechanic }) {
 function ItemRow({ item }: { item: FarmItem }) {
   return (
     <li>
-      <span className="farm-name">{item.name}</span>
+      <span className="farm-name">
+        <ItemIcon id={item.id} size={20} />
+        {item.name}
+      </span>
       <span>{item.price === null ? "—" : `${formatNumber(item.price)} Divine`}</span>
       <span className={changeClass(item.change)}>{formatChange(item.change)}</span>
       {item.reasons.length > 0 && (

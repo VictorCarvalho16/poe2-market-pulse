@@ -71,3 +71,8 @@ test("UC-12.7 --help lists names todo", () => {
   const res = run("--help");
   assert.match(res.stdout, /names todo \[--data dir\] \[--league slug\] \[--min N\] \[--limit N\]/);
 });
+
+test("UC-15.3 --help lists icons", () => {
+  const res = run("--help");
+  assert.match(res.stdout, /icons \[--data dir\]/);
+});

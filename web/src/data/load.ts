@@ -47,6 +47,19 @@ export function loadBases(get: Get): Promise<PublishedBase[]> {
   return readJson<PublishedBase[]>(get, "/bases.json");
 }
 
+/** Address of each item's icon by id. Icons are optional, so any trouble means none (spec 15). */
+export async function loadIcons(get: Get): Promise<Record<string, string>> {
+  try {
+    const files = await readJson<unknown>(get, "/icons.json");
+    if (typeof files !== "object" || files === null) return {};
+    return Object.fromEntries(
+      Object.entries(files).flatMap(([id, file]) => (typeof file === "string" && /^[\w-][\w.-]*\.webp$/.test(file) ? [[id, `/icons/${file}`]] : [])),
+    );
+  } catch {
+    return {};
+  }
+}
+
 /** Written before both markets were counted: the page would have no 24h volume. */
 function lacksTraded({ currencies }: LeaguePrices): boolean {
   return currencies?.some((c) => !Array.isArray(c.tradedEx)) ?? false;
