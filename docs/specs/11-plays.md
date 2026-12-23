@@ -33,7 +33,7 @@ Per market and hour the API gives the traded volume of each side, the lowest and
 
 - **`npm run refresh`** runs `sync` then `price` in one go, when the player asks. Nothing runs on its own.
 - **Pricing publishes pairs.** For every market of a league, the last 6 hours of: average rate, lowest and highest price traded, lowest stock of each side, and the value traded in Exalted. Items outside the catalog get a name derived from their id, marked as not reviewed.
-- **A "Plays" tab** lists *spreads*: an item traded against Chaos, Exalted or Divine (the quote), with a suggested buy order at the typical low and sell order at the typical high. The gain is earned only if both orders fill, and the page says so.
+- **A "Plays" tab** lists *spreads*: an item traded against Chaos, Exalted or Divine (the quote), with a suggested buy order at the typical low and sell order at the typical average (the typical high until 2026-12-23). The gain is earned only if both orders fill, and the page says so.
 - **Balances.** The player enters how many Chaos, Exalted and Divine they hold. A spread is offered only if they hold its quote currency. The order size is capped by the balance and by the market's volume, and the gain for that size is shown.
 - **Bases.** A hand-written `bases.json`, reviewed by the author, lists item bases worth picking up and the minimum item level. The Drops tab (the Plays tab until [spec 13](13-phone.md)) shows them and copies a loot filter block for them.
 
@@ -54,10 +54,11 @@ Per market and hour the API gives the traded volume of each side, the lowest and
 |-------|----------|
 | Hours | The last 3 published hours; the market must have traded in all 3. |
 | Minimum volume | 5 Divine's worth per hour (median of the 3 hours). The round-trip check showed 1 Divine lets one-off trades through. |
-| Stray trades | A market whose typical low is under its average / 1.15, or whose typical high is over its average × 1.15, is left out. The author accepted 2× on 2026-12-20; the real-data check the same day showed 2× lets whole-number steps through (Perfect Orb of Transmutation bought at 1 and sold at 3 Chaos around an average of 2, listed as 200 %), so it was tightened to 1.15, which caps a listed spread near 32 %. |
+| Stray trades | A market whose typical low is under its average / 1.15, or whose typical high is over its average × 1.15, is left out. The author accepted 2× on 2026-12-20; the real-data check the same day showed 2× lets whole-number steps through (Perfect Orb of Transmutation bought at 1 and sold at 3 Chaos around an average of 2, listed as 200 %), so it was tightened to 1.15, which capped a listed spread near 32 % (15 % since the sell price is the average). |
 | Two-sided | Both sides had stock on offer through the newest hour (lowest stock above 0). |
 | Drift | Left out when the hourly average moved more than 10 % over the 3 hours: holding the item is a bet on the price. |
-| Minimum spread | 5 %, after the gold fee when one is entered (two orders, so twice the fee). |
+| Sell price | The median of the hourly averages. It was the typical high until 2026-12-23, when the author bought Runic Alloy at the suggested 13 per Divine and found the market at 14, not the suggested 10: the high is the best trade of an hour, and few reach it. |
+| Minimum spread | 5 % from the buy to the sell price, after the gold fee when one is entered (two orders, so twice the fee). |
 | Size cap | 10 % of the market's median hourly volume, in the quote currency. |
 
 ## User Stories
@@ -112,13 +113,15 @@ A ratio object `{a: x, b: y}` is the price `y / x`. `low` and `high` are the sma
 Over the last 3 hours of the file, with every threshold above met:
 
 - `mid` = median of the hourly averages; `low`, `high` = medians of the hourly lowest and highest prices.
-- `spread = high / low − 1`; `spreadAfterFee = spread − 2 × fee`.
+- `spread = mid / low − 1`; `spreadAfterFee = spread − 2 × fee`.
 - `drift = max / min of the hourly averages − 1`.
 - `size` = units of `Q` to put in the buy order: the whole items at `low` that fit in `min(balance(Q), 10 % of the median hourly volume in Q)`, times `low`. A spread whose item costs more than that is hidden: the browser check showed "put 500 Exalted" on an omen at 2,981. `gain = size × spreadAfterFee`; `gainEx = gain × price of Q in Exalted`.
 
 Ordered by `gainEx` when any balance is entered, by `spread` otherwise.
 
-**Order text.** "Buy order: pay at most N Q for 1 X" with N = `low`, "Sell order: ask at least N Q for 1 X" with N = `high`. When N is under 1, the order is turned around: "Buy order: get at least N X for 1 Q" with N = 1 / `low`, "Sell order: give at most N X for 1 Q" with N = 1 / `high`. N is rounded like the page's prices.
+**Order text.** "Buy order: pay at most N Q for 1 X" with N = `low`, "Sell order: ask at least N Q for 1 X" with N = `mid`. When N is under 1, the order is turned around: "Buy order: get at least N X for 1 Q" with N = 1 / `low`, "Sell order: give at most N X for 1 Q" with N = 1 / `mid`. N is rounded like the page's prices.
+
+**Live prices (2026-12-23).** Each spread has two fields, buy and sell, for the prices the player reads in game, typed the way each order is written. `atLivePrices` gives the spread, the gain for the same budget and a verdict: loss (zero or less after the fee), thin (under the 5 % minimum) or good. They are typed by hand because no documented endpoint has the live book, and they are not kept, since a live price is old by the next visit.
 
 **Bases.** `src/catalog/bases.json`: `{ base, slot, minItemLevel, tier: "top" | "good", note, source }[]`, checked by a `validateBases` like `validateCatalog`. `price` copies it to `public/bases.json`. The filter block:
 

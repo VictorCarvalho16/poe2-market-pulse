@@ -23,6 +23,8 @@ export type Order = {
   side: "buy" | "sell";
   /** Units of the quote per unit of the item. */
   price: number;
+  /** True when the text counts items for 1 quote, because the price is under 1. */
+  perQuote: boolean;
   text: string;
 };
 
@@ -30,10 +32,10 @@ export type Spread = {
   item: string;
   /** Chaos, Exalted or Divine. */
   quote: string;
-  /** Medians over the play hours, in quote per item. */
-  mid: number;
+  /** Medians over the play hours of the hourly lowest and average price, in quote per item: buy and sell. */
   low: number;
-  high: number;
+  mid: number;
+  /** From the low to the average. */
   spread: number;
   spreadAfterFee: number;
   /** How far the hourly average moved over the play hours. */
@@ -41,6 +43,8 @@ export type Spread = {
   /** Median value traded per hour, in the quote and in Exalted. */
   volumeQuote: number;
   volumeEx: number;
+  /** The most of the quote to use: the balance or the share of the volume; null without balances. */
+  budget: number | null;
   /** Units of the quote to put in the buy order; null without balances. */
   size: number | null;
   gain: number | null;
@@ -99,13 +103,14 @@ export function findSpreads(file: PairsFile, settings: PlaySettings): Spread[] {
     const drift = Math.max(...r) / Math.min(...r) - 1;
     if (drift > MAX_DRIFT) continue;
 
-    const spread = high / low - 1;
+    // Sold at the average: only the best trades of an hour reach the high.
+    const spread = mid / low - 1;
     const spreadAfterFee = spread - 2 * fee;
     if (spreadAfterFee < MIN_MARGIN) continue;
 
     const volumeQuote = volumeEx / quoteEx;
-    // Whole items at the low price: an order cannot buy part of an omen.
-    const size = hasBalances ? Math.floor(Math.min(balanceOf(quote), SIZE_CAP_SHARE * volumeQuote) / low) * low : null;
+    const budget = hasBalances ? Math.min(balanceOf(quote), SIZE_CAP_SHARE * volumeQuote) : null;
+    const size = budget === null ? null : wholeItems(budget, low) * low;
     if (size === 0) continue;
     const gain = size === null ? null : size * spreadAfterFee;
     const [x, q] = [name(item), name(quote)];
@@ -113,14 +118,14 @@ export function findSpreads(file: PairsFile, settings: PlaySettings): Spread[] {
     spreads.push({
       item,
       quote,
-      mid,
       low,
-      high,
+      mid,
       spread,
       spreadAfterFee,
       drift,
       volumeQuote,
       volumeEx,
+      budget,
       size,
       gain,
       gainEx: gain === null ? null : gain * quoteEx,
@@ -128,12 +133,14 @@ export function findSpreads(file: PairsFile, settings: PlaySettings): Spread[] {
         {
           side: "buy",
           price: low,
+          perQuote: low < 1,
           text: low >= 1 ? `Buy order: pay at most ${formatNumber(low)} ${q} for 1 ${x}` : `Buy order: get at least ${formatNumber(1 / low)} ${x} for 1 ${q}`,
         },
         {
           side: "sell",
-          price: high,
-          text: high >= 1 ? `Sell order: ask at least ${formatNumber(high)} ${q} for 1 ${x}` : `Sell order: give at most ${formatNumber(1 / high)} ${x} for 1 ${q}`,
+          price: mid,
+          perQuote: mid < 1,
+          text: mid >= 1 ? `Sell order: ask at least ${formatNumber(mid)} ${q} for 1 ${x}` : `Sell order: give at most ${formatNumber(1 / mid)} ${x} for 1 ${q}`,
         },
       ],
       reviewed: file.names[item]?.reviewed ?? false,
@@ -165,4 +172,41 @@ function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = sorted.length >> 1;
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/** What a spread is worth at the prices the player reads in game. */
+export type LiveCheck = {
+  spread: number;
+  spreadAfterFee: number;
+  /** Whole items the budget buys, and the gain on them in the quote; null without balances. */
+  items: number | null;
+  gain: number | null;
+  verdict: "loss" | "thin" | "good";
+};
+
+/** The two prices are typed the way each order is written. Null until both are above 0. */
+export function atLivePrices(s: Spread, typedBuy: number, typedSell: number, feePct: number | null): LiveCheck | null {
+  if (!(typedBuy > 0 && typedSell > 0)) return null;
+  const [buyOrder, sellOrder] = s.orders;
+  const buy = buyOrder.perQuote ? 1 / typedBuy : typedBuy;
+  const sell = sellOrder.perQuote ? 1 / typedSell : typedSell;
+
+  const spread = sell / buy - 1;
+  const spreadAfterFee = spread - (2 * (feePct ?? 0)) / 100;
+  const items = s.budget === null ? null : wholeItems(s.budget, buy);
+  return {
+    spread,
+    spreadAfterFee,
+    items,
+    gain: items === null ? null : items * buy * spreadAfterFee,
+    verdict: spreadAfterFee < ROUNDING ? "loss" : spreadAfterFee < MIN_MARGIN - ROUNDING ? "thin" : "good",
+  };
+}
+
+/** Far below any real margin: keeps 6 % − 6 % at zero. */
+const ROUNDING = 1e-9;
+
+/** How many whole items a budget buys: an order cannot buy part of an omen. 1 Divine at 1/49 is 49, not 48. */
+function wholeItems(budget: number, price: number): number {
+  return Math.floor(budget / price + ROUNDING);
 }

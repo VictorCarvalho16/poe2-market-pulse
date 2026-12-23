@@ -10,7 +10,7 @@ Values can be shown in any traded currency: Exalted by default, or Divine, Chaos
 
 The page opens with **what moved in 24h**: the largest rises and falls among currencies with enough trade to trust.
 
-A **Plays** tab lists liquid markets with a spread worth working with buy and sell orders, sized to the Chaos, Exalted and Divine you hold. A **Drops** tab lists **drops worth picking up**: every stackable item on the exchange worth at least a chosen value (1 Exalted by default) that sells 10+ an hour, with a loot filter block by in-game name (`src/catalog/names.json`), and a hand-written list of item bases (`src/catalog/bases.json`). The hourly data shows past trades, not open orders, so a spread pays only when both orders fill: check the live book in game first.
+A **Plays** tab lists liquid markets with a spread worth working with buy and sell orders, sized to the Chaos, Exalted and Divine you hold. A **Drops** tab lists **drops worth picking up**: every stackable item on the exchange worth at least a chosen value (1 Exalted by default) that sells 10+ an hour, with a loot filter block by in-game name (`src/catalog/names.json`), and a hand-written list of item bases (`src/catalog/bases.json`). The hourly data shows past trades, not open orders, so a spread pays only when both orders fill: type the two prices you see in game into a spread to check that it is still there before buying.
 
 ## Why
 

@@ -167,6 +167,23 @@ Asked by the author after a review of the page.
 - [x] Red: 3 tests failing (UC-09.12, with fake git, npm and curl), then green: 197 tests and typecheck pass
 - [x] Run for real from another folder: code, packages and prices updated and the page served; a second run while it was open only asked for a reload
 
+### 11 · Sell at the average (2026-12-23)
+
+Reported by the author: Runic Alloy bought at the suggested 13 per Divine could not be sold at the suggested 10; the market was at 14.
+
+- [x] Reproduced from the stored hours: the data was about 30 minutes old. The suggested sell price was the best trade of a typical hour, on an item that was getting cheaper, and 10 per Divine only traded again about 11 hours later
+- [x] The sell price is now the median hourly average (11.5 per Divine in that case, a 13 % spread instead of 30 %). Red: 7 tests failing, then green: 199 tests, typecheck and build pass
+- [x] Replayed on 8 days of Conquerors of Wraeclast: after the buy price traded, the sell price traded within 12 hours in 95 % of cases (86 % before), 89 % when the item had fallen more than 5 % (77 % before); 21 % fewer suggestions. A price that traded does not prove an order would have filled
+- [ ] Author tries it while playing
+
+### 11 · Live prices typed by hand (2026-12-23)
+
+Asked by the author, after logging in to a GGG account was ruled out: registration of new applications is still closed, PoE2 stashes are not in the API, and no login gives live exchange prices (docs read 2026-12-23).
+
+- [x] Red: 4 UC-11.12 tests failing, then green: 203 tests, typecheck and build pass
+- [x] Browser at desktop width and 375 px: no sideways scroll, no console errors; loss, thin, good and "costs more than the order can use" all show
+- [ ] Author tries it while playing
+
 ## Notes for later specs
 
 - `disagree` flags 11 of 40 currencies in Standard on 2026-12-08 (Regal, Greater Exalted, the Vaal infusers…). If that proves noisy, `DISAGREE_RATIO` in `web/src/domain/rules.ts` is the knob.

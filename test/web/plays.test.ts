@@ -7,7 +7,7 @@ import { DIVINE, EXALTED } from "../../src/pricing/hour.ts";
 import type { PairSeries, PairsFile, PublishedBase } from "../../src/pricing/types.ts";
 import { filterBlock } from "../../web/src/domain/bases.ts";
 import { EMPTY_SETTINGS, loadPlaySettings, savePlaySettings } from "../../web/src/domain/play-settings.ts";
-import { CHAOS, findSpreads, type Balances, type PlaySettings, type Spread } from "../../web/src/domain/plays.ts";
+import { atLivePrices, CHAOS, findSpreads, type Balances, type PlaySettings, type Spread } from "../../web/src/domain/plays.ts";
 import type { KeyValueStore } from "../../web/src/domain/favourites.ts";
 
 const H = 3600;
@@ -52,9 +52,9 @@ const core = [
   pair(CHAOS, EXALTED, { rate: 15, low: 14.9, high: 15.1 }),
   pair(DIVINE, CHAOS, { rate: 20, low: 19.9, high: 20.1 }),
 ];
-/** An omen traded against Chaos: typical low 15, high 16.4, average 15.6. */
-const omen: Market = { rate: 15.6, low: 15, high: 16.4 };
-const OMEN_SPREAD = 16.4 / 15 - 1; // ≈ 9.3 %
+/** An omen traded against Chaos: typical low 15, average 16.2, high 17. */
+const omen: Market = { rate: 16.2, low: 15, high: 17 };
+const OMEN_SPREAD = 16.2 / 15 - 1; // 8 %, from the low to the average
 
 const none: PlaySettings = EMPTY_SETTINGS;
 const holding = (balances: Partial<Balances>, feePct: number | null = null): PlaySettings => ({
@@ -68,9 +68,8 @@ const find = (spreads: Spread[], item: string, quote: string) => spreads.find((s
 test("UC-11.3 a liquid market with a wide enough range is a spread", () => {
   const s = find(findSpreads(file(...core, pair(OMEN, CHAOS, omen)), none), OMEN, CHAOS);
   assert.ok(s);
-  close(s.mid, 15.6);
   close(s.low, 15);
-  close(s.high, 16.4);
+  close(s.mid, 16.2);
   close(s.spread, OMEN_SPREAD);
   close(s.drift, 0);
   close(s.volumeEx, 100_000);
@@ -79,11 +78,11 @@ test("UC-11.3 a liquid market with a wide enough range is a spread", () => {
 });
 
 test("UC-11.3 a pair stored quote first reads the same", () => {
-  const flipped = pair(CHAOS, OMEN, { rate: 1 / 15.6, low: 1 / 16.4, high: 1 / 15 });
+  const flipped = pair(CHAOS, OMEN, { rate: 1 / 16.2, low: 1 / 17, high: 1 / 15 });
   const s = find(findSpreads(file(...core, flipped), none), OMEN, CHAOS);
   assert.ok(s);
   close(s.low, 15);
-  close(s.high, 16.4);
+  close(s.mid, 16.2);
 });
 
 test("UC-11.3 core pairs are quoted in the currency worth more", () => {
@@ -93,21 +92,21 @@ test("UC-11.3 core pairs are quoted in the currency worth more", () => {
   const s = find(spreads, EXALTED, CHAOS);
   assert.ok(s);
   close(s.low, 1 / 16);
-  close(s.high, 1 / 14);
+  close(s.mid, 1 / 15);
   assert.equal(find(spreads, CHAOS, EXALTED), undefined);
 });
 
 test("UC-11.4 thin, gappy, one-sided, drifting and stray-trade markets are not spreads", () => {
   const cases: Record<string, Market> = {
     thin: { ...omen, volumeEx: 1000 }, // under 5 Divine (1,500 Ex) an hour
-    gap: { ...omen, rate: [null, 15.6, 15.6] },
+    gap: { ...omen, rate: [null, 16.2, 16.2] },
     "one-sided": { ...omen, stockB: [100, 100, 0] }, // no Chaos on offer in the newest hour
-    drift: { ...omen, rate: [14, 15.6, 16] }, // 14 % over 3 hours
+    drift: { ...omen, rate: [14.2, 16.2, 16.4] }, // 15 % over 3 hours
     "stray low": { ...omen, low: 7 },
     "stray high": { ...omen, high: 40 },
     // Perfect Orb of Transmutation, 2026-12-20: whole-number steps around an average of 2 Chaos.
     "whole steps": { rate: 2, low: 1, high: 3 },
-    "low just over 15 % away": { ...omen, low: 15.6 / 1.16 },
+    "low just over 15 % away": { ...omen, low: 16.2 / 1.16 },
   };
   const pairs = Object.entries(cases).map(([label, m]) => pair(`id/${label}`, CHAOS, m));
   const spreads = findSpreads(file(...core, pair(OMEN, CHAOS, omen), ...pairs), none);
@@ -115,17 +114,22 @@ test("UC-11.4 thin, gappy, one-sided, drifting and stray-trade markets are not s
   for (const label of Object.keys(cases)) assert.equal(find(spreads, `id/${label}`, CHAOS), undefined, label);
 });
 
+test("UC-11.4 a range whose average is under 5 % from the low is not a spread, however high it reached", () => {
+  const low = pair(OMEN, CHAOS, { rate: 15.6, low: 15, high: 17.5 }); // 4 % to the average, 17 % to the high
+  assert.equal(find(findSpreads(file(...core, low), none), OMEN, CHAOS), undefined);
+});
+
 test("UC-11.4 without a Divine price no volume can be judged, so no spread", () => {
   assert.deepEqual(findSpreads(file(core[1], core[2], pair(OMEN, CHAOS, omen)), none), []);
 });
 
-test("UC-11.5 each spread is a buy order at the low and a sell order at the high", () => {
+test("UC-11.5 each spread is a buy order at the low and a sell order at the average", () => {
   const s = find(findSpreads(file(...core, pair(OMEN, CHAOS, omen)), none), OMEN, CHAOS)!;
   assert.deepEqual(
     s.orders.map((o) => [o.side, o.price, o.text]),
     [
       ["buy", 15, "Buy order: pay at most 15 Chaos Orb for 1 OmenGood"],
-      ["sell", 16.4, "Sell order: ask at least 16.4 Chaos Orb for 1 OmenGood"],
+      ["sell", 16.2, "Sell order: ask at least 16.2 Chaos Orb for 1 OmenGood"],
     ],
   );
 });
@@ -135,15 +139,64 @@ test("UC-11.5 an item worth less than one quote turns the orders around", () => 
   const s = find(findSpreads(file(...wide), none), EXALTED, CHAOS)!;
   assert.deepEqual(
     s.orders.map((o) => o.text),
-    ["Buy order: get at least 16 Exalted Orb for 1 Chaos Orb", "Sell order: give at most 14 Exalted Orb for 1 Chaos Orb"],
+    ["Buy order: get at least 16 Exalted Orb for 1 Chaos Orb", "Sell order: give at most 15 Exalted Orb for 1 Chaos Orb"],
   );
+});
+
+test("UC-11.5 Runic Alloy, 2026-12-22: the sell order asks the average, not the 10 per Divine of the best trades", () => {
+  // Divine is stored first: 10.73, 11.46 and 11.7 Alloy per Divine on average, 13 at the cheapest, 10 at the dearest.
+  const alloy = pair(DIVINE, "id/RunicAlloy", { rate: [10.73, 11.46, 11.7], low: [10, 10, 11], high: [13, 12, 13] });
+  const s = find(findSpreads(file(...core, alloy), none), "id/RunicAlloy", DIVINE)!;
+  assert.deepEqual(
+    s.orders.map((o) => o.text),
+    ["Buy order: get at least 13 RunicAlloy for 1 Divine Orb", "Sell order: give at most 11.5 RunicAlloy for 1 Divine Orb"],
+  );
+  close(s.spread, 13 / 11.46 - 1); // 13 %, where the high gave 30 %
 });
 
 const mixed = file(
   ...core,
   pair(OMEN, CHAOS, omen),
-  pair(GEM, EXALTED, { rate: 50, low: 45, high: 55, volumeEx: 300_000 }), // 22 % in Exalted
+  pair(GEM, EXALTED, { rate: 50, low: 45, high: 55, volumeEx: 300_000 }), // 11 % in Exalted
 );
+
+const alloyFile = file(
+  ...core,
+  pair(DIVINE, "id/RunicAlloy", { rate: [10.73, 11.46, 11.7], low: [10, 10, 11], high: [13, 12, 13] }),
+);
+
+test("UC-11.12 Runic Alloy bought at 13 and sold at 14 per Divine is a loss", () => {
+  const s = find(findSpreads(alloyFile, holding({ divine: 2 })), "id/RunicAlloy", DIVINE)!;
+  const live = atLivePrices(s, 13, 14, null)!;
+  assert.equal(live.verdict, "loss");
+  close(live.spread, 13 / 14 - 1);
+  close(live.gain, 2 * (13 / 14 - 1)); // 26 Alloy for 2 Divine
+});
+
+test("UC-11.12 prices per item are read as they are, and the size is whole items at the live price", () => {
+  const s = find(findSpreads(file(...core, pair(OMEN, CHAOS, omen)), holding({ chaos: 100 })), OMEN, CHAOS)!;
+  const live = atLivePrices(s, 16, 18, null)!;
+  assert.equal(live.verdict, "good");
+  close(live.spread, 0.125);
+  assert.equal(live.items, 6); // 96 of the 100 Chaos
+  close(live.gain, 12);
+});
+
+test("UC-11.12 the fee counts twice, and under 5 % is thin", () => {
+  const s = find(findSpreads(file(...core, pair(OMEN, CHAOS, omen)), none), OMEN, CHAOS)!;
+  const at = (sell: number, fee: number | null) => atLivePrices(s, 100, sell, fee)!;
+  assert.equal(at(104, null).verdict, "thin");
+  assert.equal(at(106, null).verdict, "good");
+  assert.equal(at(106, 1).verdict, "thin");
+  assert.equal(at(106, 3).verdict, "loss");
+  assert.equal(at(100, null).verdict, "loss");
+  assert.deepEqual([at(106, null).items, at(106, null).gain], [null, null], "no size without balances");
+});
+
+test("UC-11.12 nothing is said until both prices are above 0", () => {
+  const s = find(findSpreads(alloyFile, none), "id/RunicAlloy", DIVINE)!;
+  for (const [buy, sell] of [[0, 14], [13, 0], [-1, 14], [NaN, 14]]) assert.equal(atLivePrices(s, buy, sell, null), null);
+});
 
 test("UC-11.6 only quotes you hold are offered", () => {
   const spreads = findSpreads(mixed, holding({ exalted: 100 }));
@@ -182,7 +235,7 @@ test("UC-11.7 the gold fee is taken once per order, and can hide a spread", () =
   close(s.spreadAfterFee, OMEN_SPREAD - 0.02);
   close(s.gain, 90 * (OMEN_SPREAD - 0.02));
 
-  assert.equal(find(findSpreads(omens, holding({ chaos: 100 }, 3)), OMEN, CHAOS), undefined, "9.3 % − 6 % is under 5 %");
+  assert.equal(find(findSpreads(omens, holding({ chaos: 100 }, 3)), OMEN, CHAOS), undefined, "8 % − 6 % is under 5 %");
 });
 
 test("UC-11.8 spreads are ordered by gain in Exalted", () => {

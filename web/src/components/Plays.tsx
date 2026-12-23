@@ -8,7 +8,7 @@ import { convert } from "../domain/convert.ts";
 import type { KeyValueStore } from "../domain/favourites.ts";
 import { formatNumber } from "../domain/format.ts";
 import { loadPlaySettings, savePlaySettings } from "../domain/play-settings.ts";
-import { CORES, findSpreads, type Balances, type PlaySettings, type Spread } from "../domain/plays.ts";
+import { atLivePrices, CORES, findSpreads, type Balances, type PlaySettings, type Spread } from "../domain/plays.ts";
 import { MIN_MARGIN, PLAY_HOURS } from "../domain/rules.ts";
 import { EXALTED_UNIT } from "../domain/units.ts";
 import type { Unit } from "../domain/rows.ts";
@@ -94,7 +94,8 @@ function Spreads({ file, settings, prices, unit, unitName }: { file: PairsFile; 
   return (
     <>
       <p className="muted">
-        A spread pays only when both your orders fill. These are past trades: check the live book in game before placing them.
+        Buy near the lowest price of a typical hour, sell at its average. A spread pays only when both your orders fill. These are past
+        trades: check the live book in game before placing them.
       </p>
       {!hasBalances && <p className="muted">Enter what you hold to see how much to put in each order and what you would gain.</p>}
       {phone && spreads.length > 0 && (
@@ -145,6 +146,7 @@ function SpreadCard({ spread: s, name, feePct, gain, unitName }: { spread: Sprea
           {gain !== null && unitName !== quote && <span className="muted"> (≈ {formatNumber(gain)} {unitName})</span>}
         </p>
       )}
+      <LivePrices spread={s} name={name} feePct={feePct} />
       <p className="muted">
         Trades about {formatNumber(s.volumeQuote)} {quote} an hour · average moved {percent(s.drift)} in the last {PLAY_HOURS} hours
       </p>
@@ -181,5 +183,50 @@ function SpreadCard({ spread: s, name, feePct, gain, unitName }: { spread: Sprea
       </header>
       {details}
     </li>
+  );
+}
+
+/** Two prices read in game, against the suggested ones. Not kept: a live price is old by the next visit. */
+function LivePrices({ spread: s, name, feePct }: { spread: Spread; name: (id: string) => string; feePct: number | null }) {
+  const [typed, setTyped] = useState({ buy: "", sell: "" });
+  const [item, quote] = [name(s.item), name(s.quote)];
+  const live = atLivePrices(s, Number(typed.buy), Number(typed.sell), feePct);
+  const percent = live && `${live.spreadAfterFee > 0 ? "+" : ""}${(live.spreadAfterFee * 100).toFixed(1)}%${feePct ? " after the gold fee" : ""}`;
+
+  return (
+    <div className="live" role="group" aria-label={`Prices in game now for ${item} in ${quote}`}>
+      <span>In game now:</span>
+      {s.orders.map((o) => (
+        <label key={o.side}>
+          {o.side}
+          <input
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="any"
+            value={typed[o.side]}
+            onChange={(e) => setTyped({ ...typed, [o.side]: e.target.value })}
+          />
+          <span className="muted">{o.perQuote ? `${item} for 1 ${quote}` : `${quote} for 1 ${item}`}</span>
+        </label>
+      ))}
+      <output>
+        {live && (
+          <>
+            <strong className={live.verdict === "good" ? "up" : live.verdict === "loss" ? "down" : undefined}>{percent}</strong>{" "}
+            {live.verdict === "loss" && "Not worth it: selling would not earn back what you paid."}
+            {live.verdict === "thin" && `Under the ${MIN_MARGIN * 100}% minimum: little room if the price moves.`}
+            {live.verdict === "good" && "The spread is still there."}
+            {live.items === 0 && ` One ${item} costs more than the ${formatNumber(s.budget ?? 0)} ${quote} this order can use.`}
+            {live.items !== null && live.items > 0 && live.gain !== null && (
+              <>
+                {" "}
+                {formatNumber(live.items)} {item}: about {formatNumber(Math.abs(live.gain))} {quote} {live.verdict === "loss" ? "lost" : "gained"} if both orders fill.
+              </>
+            )}
+          </>
+        )}
+      </output>
+    </div>
   );
 }
