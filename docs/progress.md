@@ -184,6 +184,12 @@ Asked by the author, after logging in to a GGG account was ruled out: registrati
 - [x] Browser at desktop width and 375 px: no sideways scroll, no console errors; loss, thin, good and "costs more than the order can use" all show
 - [ ] Author tries it while playing
 
+### 09 · Start names the copy behind an open page (2026-12-23)
+
+- [x] Reported by the author's run: `npm start` said "already running: reload" while the open page came from another copy of the project, with the old code and prices
+- [x] Red: 1 of 2 new UC-09.12 tests failing (the other guards the same-copy message), then green: 205 tests and typecheck pass
+- [x] Tried against the page really open from the other copy, with git and npm replaced: it names that folder
+
 ## Notes for later specs
 
 - `disagree` flags 11 of 40 currencies in Standard on 2026-12-08 (Regal, Greater Exalted, the Vaal infusers…). If that proves noisy, `DISAGREE_RATIO` in `web/src/domain/rules.ts` is the knob.

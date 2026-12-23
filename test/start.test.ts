@@ -11,16 +11,22 @@ import { fileURLToPath } from "node:url";
 
 const SCRIPT = fileURLToPath(new URL("../scripts/start.sh", import.meta.url));
 const UPDATE = ["git pull --ff-only origin main", "npm run setup", "npm run refresh"];
+const ROOT = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "");
 const PAGE = "npm run dev -- -- --open --strictPort";
 
-/** Runs the script; a command whose line contains one of `failing` exits 1. */
-async function start(t: TestContext, { running = false, failing = [] as string[] } = {}) {
+/** Runs the script; a command whose line contains one of `failing` exits 1. `servedFrom` is the copy whose page is open. */
+async function start(t: TestContext, { running = false, failing = [] as string[], servedFrom = "" } = {}) {
   const dir = await mkdtemp(join(tmpdir(), "pmp-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const log = join(dir, "log");
   const fake = (name: string) => `#!/bin/sh\necho "${name} $*" >> "${log}"\ncase "$*" in ${[...failing, "nothing"].map((f) => `*"${f}"*`).join("|")}) exit 1;; esac\n`;
   for (const name of ["git", "npm"]) await writeFile(join(dir, name), fake(name));
   await writeFile(join(dir, "curl"), `#!/bin/sh\n${running ? 'echo "<title>PoE2 Market Pulse</title>"' : "exit 7"}\n`);
+  // Without `servedFrom` there is no lsof, as on a system that lacks it.
+  if (servedFrom) {
+    await writeFile(join(dir, "lsof"), `#!/bin/sh\ncase "$*" in *cwd*) printf 'p123\\nfcwd\\nn%s\\n' "${servedFrom}/web";; *) echo 123;; esac\n`);
+    await chmod(join(dir, "lsof"), 0o755);
+  }
   for (const name of ["git", "npm", "curl"]) await chmod(join(dir, name), 0o755);
 
   const res = spawnSync("/bin/sh", [SCRIPT], { encoding: "utf8", env: { PATH: `${dir}:/usr/bin:/bin` } });
@@ -44,4 +50,18 @@ test("UC-09.12 when the page is already running, the data is updated and no seco
   const { calls, out } = await start(t, { running: true });
   assert.deepEqual(calls, UPDATE);
   assert.match(out, /already running.*reload http:\/\/localhost:5173/i);
+});
+
+test("UC-09.12 a page running from this copy only needs a reload", async (t) => {
+  const { calls, out } = await start(t, { running: true, servedFrom: ROOT });
+  assert.deepEqual(calls, UPDATE);
+  assert.match(out, /already running.*reload/i);
+  assert.doesNotMatch(out, /another copy/i);
+});
+
+test("UC-09.12 a page running from another copy is named, not called up to date", async (t) => {
+  const { calls, out } = await start(t, { running: true, servedFrom: "/other/my copy" });
+  assert.deepEqual(calls, UPDATE);
+  assert.match(out, /^! .*another copy.*\/other\/my copy$/m);
+  assert.doesNotMatch(out, /already running: reload/i);
 });

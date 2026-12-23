@@ -18,7 +18,17 @@ npm run refresh || echo "! The prices may be old or incomplete: the reason is ab
 echo "== Page"
 # A second copy would take another port, where the browser keeps no favourites or settings.
 if curl -s -m 5 "$url" | grep -q "PoE2 Market Pulse"; then
-  echo "The page is already running: reload $url"
+  # The page may come from another copy of the project, which was not updated just now.
+  # Without lsof this is unknown, and the page is taken to be this copy's.
+  pid=$(lsof -tiTCP:5173 -sTCP:LISTEN 2>/dev/null | head -n 1)
+  served=
+  [ -n "$pid" ] && served=$(lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')
+  if [ -n "$served" ] && [ "$served" != "$(pwd -P)/web" ]; then
+    echo "! The page at $url comes from another copy: ${served%/web}"
+    echo "  That copy was not updated. Either run npm start in it, or stop its page (Ctrl+C in its terminal) and run npm start here again."
+  else
+    echo "The page is already running: reload $url"
+  fi
 else
   echo "Press Ctrl+C to stop."
   npm run dev -- -- --open --strictPort
