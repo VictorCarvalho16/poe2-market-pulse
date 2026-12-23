@@ -3,7 +3,7 @@
 | Goal | Met when | Cases |
 |------|----------|-------|
 | G1 Recognise an item by its picture | every item in the three lists shows its icon beside its name | 1, 2, 9 |
-| G2 No extra work for the player | one command brings the icons, and only the missing ones | 3, 5, 6 |
+| G2 No extra work for the player | one command brings the icons, and only the missing ones | 3, 5, 6, 11 |
 | G3 Nothing depends on the icons | prices and page work the same without them | 4, 5, 7, 9 |
 | G4 Only safe files | nothing but images, nothing outside the icons folder | 2, 4 |
 | G5 Motion that explains | each motion shows what changed or where it went, and none runs for a player who asked for less motion | 8, 10 |
@@ -20,5 +20,6 @@
 | UC-15.8 Pinning | a star pressed | the row slides to its place where the browser can; with less motion asked for, or no support, it changes at once. The change happens exactly once either way |
 | UC-15.9 Display | the price table, movers, farming, drops, chart header and spreads | the icon is beside the name at the size of the spec; names do not move as pictures arrive; a picture that fails to load leaves no broken image |
 | UC-15.10 Fades | a chart opened on a phone, or another display currency | a 150 ms fade; none with less motion asked for |
+| UC-15.11 Long download | the first run, which takes minutes | it says how many pictures are done, every 50 and at the end. Stopped half way, the icons it brought already show on the page, and the next run goes on from there |
 
 UC-15.9 and UC-15.10 are display only, checked in a browser at 375 and 1280 px.

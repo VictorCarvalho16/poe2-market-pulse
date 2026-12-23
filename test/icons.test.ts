@@ -82,6 +82,35 @@ test("UC-15.3 a picture deleted by hand is downloaded again", async (t) => {
   assert.equal((await saved(dir)).length, 1);
 });
 
+test("UC-15.11 progress counts the pictures still to download, not the items", async (t) => {
+  const dir = await dataDir(t);
+  const art = Object.fromEntries(Array.from({ length: 120 }, (_, i) => [`Metadata/${i}`, `Art/2DItems/Item${i}.dds`]));
+  art["Metadata/Shared"] = "Art/2DItems/Item0.dds";
+  const logs: string[] = [];
+  await syncIcons({ dataDir: dir, ids: Object.keys(art), fetch: fakeSource({ art }).fetch, log: (m) => logs.push(m) });
+  assert.deepEqual(logs.filter((m) => /pictures$/.test(m)), ["50 of 120 pictures", "100 of 120 pictures", "120 of 120 pictures"]);
+});
+
+test("UC-15.11 an interrupted run keeps every icon it brought, and the next one goes on from there", async (t) => {
+  const dir = await dataDir(t);
+  const ids = [EXALTED, GREATER, DIVINE];
+  let atSecond: Record<string, string> = {};
+  // What is on disk while the second picture is on its way is what an interruption leaves.
+  const source = fakeSource();
+  const fetch = async (url: string) => {
+    if (url.endsWith("Divine.webp")) atSecond = await index(dir).catch(() => ({}));
+    return source.fetch(url);
+  };
+  await syncIcons({ dataDir: dir, ids, fetch });
+  assert.deepEqual(Object.keys(atSecond).sort(), [EXALTED, GREATER].sort());
+
+  await writeFile(join(dir, "public", "icons.json"), JSON.stringify(atSecond));
+  await rm(join(dir, "public", "icons", "Currency.Divine.webp"));
+  const next = fakeSource();
+  await syncIcons({ dataDir: dir, ids, fetch: next.fetch });
+  assert.deepEqual(next.pictures(), ["Divine.webp"]);
+});
+
 test("UC-15.4 a picture that fails or is not an image is named, not saved, and tried again", async (t) => {
   const troubles: Record<string, () => Response> = {
     "not found": () => new Response("", { status: 404 }),

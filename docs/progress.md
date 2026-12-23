@@ -203,6 +203,7 @@ Asked by the author, after logging in to a GGG account was ruled out: registrati
 - [x] Browser at 375, 900 and 1280 px: no sideways scroll, no console errors, no icon from another site; without `icons.json` the page has no icons and works; a deleted picture leaves an empty space, not a broken image
 - [x] Motion: pinning slides the rows, the display currency fades the prices, the chart fades in on a phone. With less motion simulated for the page's code, pinning is immediate; the chart's fade is behind a CSS media query, not tried with the system setting on
 - [x] Found there: names wrapped under their icon, and long ones under the star on a wide screen. Icon and name are now one unit, and the star has its own column at every width
+- [x] The author stopped the first download, taking its silence for a hang. It now says how many pictures are done and keeps the index up to date (UC-15.11). Red: 2 tests failing, then green: 228 tests and typecheck pass. Stopped for real with Ctrl+C half way: every picture was in the index, and the next run went on from there
 - [ ] Author looks at it on their own screen and phone
 
 ## Notes for later specs

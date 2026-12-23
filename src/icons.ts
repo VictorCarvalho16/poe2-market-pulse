@@ -1,5 +1,5 @@
 // Downloads the item icons that are missing into <data>/public/icons.
-// Behaviour: docs/use-cases/15-icons-and-motion.md (UC-15.3, UC-15.4)
+// Behaviour: docs/use-cases/15-icons-and-motion.md (UC-15.3, UC-15.4, UC-15.11)
 
 import { access, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -10,6 +10,8 @@ const TIMEOUT_MS = 20_000;
 const MAX_UNANSWERED = 5;
 /** A longer list would hide the message. */
 const FAILURES_NAMED = 5;
+/** The first run takes minutes: silence looks like a hang. */
+const PROGRESS_EVERY = 50;
 
 export type IconOptions = {
   dataDir: string;
@@ -44,49 +46,56 @@ export async function syncIcons({ dataDir, ids, fetch = realFetch, log = () => {
   await mkdir(folder, { recursive: true });
 
   const problems = new Map<string, string>(); // item id -> why it has no icon
-  const tried = new Map<string, string | null>(); // file -> why it failed, null when it is there
+  const wanted = new Map<string, { icon: IconFile; ids: string[] }>(); // by file: items share pictures
+  for (const id of missing) {
+    const artPath = Object.hasOwn(items, id) ? items[id]?.visual_identity?.dds_file : undefined;
+    const icon = typeof artPath === "string" ? iconFile(artPath) : null;
+    if (!icon) problems.set(id, artPath === undefined ? "unknown to the source" : `unexpected art path ${artPath}`);
+    else if (await exists(join(folder, icon.file))) index[id] = icon.file; // brought for another item
+    else if (wanted.has(icon.file)) wanted.get(icon.file)!.ids.push(id);
+    else wanted.set(icon.file, { icon, ids: [id] });
+  }
+
   let downloaded = 0;
+  let done = 0;
   let unanswered = 0;
 
-  /** Null when the picture is on disk, otherwise what went wrong. */
-  const bring = async ({ url, file }: IconFile): Promise<string | null> => {
-    const path = join(folder, file);
-    if (await exists(path)) return null; // left by a run that was interrupted
+  /** The picture, or a sentence saying what went wrong. */
+  const download = async (url: string): Promise<Buffer | string> => {
     if (unanswered >= MAX_UNANSWERED) return "not tried, the source stopped answering";
-    let picture: Buffer;
     try {
       const res = await fetch(url);
       unanswered = 0;
       if (!res.ok) return `HTTP ${res.status}`;
       const type = res.headers.get("content-type") ?? "no type";
       if (!type.startsWith("image/webp")) return `not a WebP image (${type})`;
-      picture = Buffer.from(await res.arrayBuffer());
+      return Buffer.from(await res.arrayBuffer());
     } catch (err) {
       unanswered++;
       return (err as Error).message;
     }
-    await writeAside(path, picture);
-    downloaded++;
-    return null;
   };
 
-  for (const id of missing) {
-    const artPath = Object.hasOwn(items, id) ? items[id]?.visual_identity?.dds_file : undefined;
-    const icon = typeof artPath === "string" ? iconFile(artPath) : null;
-    if (!icon) {
-      problems.set(id, artPath === undefined ? "unknown to the source" : `unexpected art path ${artPath}`);
-      continue;
+  await writeAside(indexPath, JSON.stringify(index));
+  for (const { icon, ids: sharing } of wanted.values()) {
+    const picture = await download(icon.url);
+    if (typeof picture === "string") {
+      for (const id of sharing) problems.set(id, picture);
+    } else {
+      await writeAside(join(folder, icon.file), picture);
+      for (const id of sharing) index[id] = icon.file;
+      // Written every time, so stopping the command loses nothing (UC-15.11).
+      await writeAside(indexPath, JSON.stringify(index));
+      downloaded++;
     }
-    if (!tried.has(icon.file)) tried.set(icon.file, await bring(icon));
-    const problem = tried.get(icon.file);
-    if (problem) problems.set(id, problem);
-    else index[id] = icon.file;
+    done++;
+    if (done % PROGRESS_EVERY === 0 || done === wanted.size) log(`${done} of ${wanted.size} pictures`);
   }
 
-  await writeAside(indexPath, JSON.stringify(index));
-  for (const [id, problem] of [...problems].slice(0, FAILURES_NAMED)) log(`no icon for ${id}: ${problem}`);
-  if (problems.size > FAILURES_NAMED) log(`and ${problems.size - FAILURES_NAMED} more items without an icon`);
-  return { downloaded, failed: [...problems.keys()] };
+  const failed = ids.filter((id) => problems.has(id));
+  for (const id of failed.slice(0, FAILURES_NAMED)) log(`no icon for ${id}: ${problems.get(id)}`);
+  if (failed.length > FAILURES_NAMED) log(`and ${failed.length - FAILURES_NAMED} more items without an icon`);
+  return { downloaded, failed };
 }
 
 async function readItems(fetch: (url: string) => Promise<Response>): Promise<ItemExport> {
